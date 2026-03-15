@@ -1,12 +1,32 @@
-# Fix Compile Error for Flutter Run
+# StudySync Performance Optimization TODO
 
-## Current Task: Resolve syntax error in login_screen.dart blocking flutter run
+## Plan Status: ✅ Approved by user
 
-**Steps:**
-- [x] 1. Created TODO.md 
-- [ ] 2. Edit login_screen.dart: add UserRole import
-- [ ] 3. Edit login_screen.dart: fix build() widget nesting syntax
-- [ ] 4. Run `cd StudySync/frontend/studysync_app && flutter pub get && flutter analyze`
-- [ ] 5. Test `flutter run -d emulator-5554`
-- [ ] 6. Check test_creator_screen.dart functionality and complete
+**Breakdown into logical steps:**
+
+### Phase 1: Provider & Caching Setup
+- [x] 1. Create `lib/core/providers/dashboard_provider.dart` - Cache stats/announcements with Provider
+- [x] 2. Update `lib/app.dart` - Add DashboardProvider to MultiProvider
+
+### Phase 2: Core Screen Optimizations  
+- [x] 3. Optimize `lib/features/dashboard/dashboard_screen.dart` - Replace setState with Consumer/FutureBuilder
+- [ ] 4. Optimize `lib/features/dashboard/main_navigation.dart` - Use ValueNotifier for navigation state
+- [ ] 5. Optimize `lib/features/tests/test_runner_screen.dart` - ValueNotifier for timer/answers
+
+### Phase 3: Service & Config Updates
+- [ ] 6. Update `lib/services/firebase_service.dart` - Add .limit(50) to all queries
+- [ ] 7. Update `pubspec.yaml` - Add cached_network_image, optimize deps
+- [ ] 8. Update `android/app/build.gradle.kts` - Enable R8/shrinkResources
+
+### Phase 4: Additional Screens
+- [ ] 9. Optimize `lib/features/notifications/notifications_screen.dart` - ValueNotifier
+- [ ] 10. Optimize `lib/features/groups/groups_screen.dart` & others with setState
+
+### Phase 5: Testing & Cleanup
+- [ ] 11. Run `flutter clean && flutter pub get`
+- [ ] 12. Test with `flutter run --profile` on emulator
+- [ ] 13. Profile with DevTools, fix remaining issues
+- [ ] 14. Mark complete: `attempt_completion`
+
+**Current Progress: Starting Phase 1...**
 
