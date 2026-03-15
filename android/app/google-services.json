@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "35575977219",
+    "project_id": "studysync-83d68",
+    "storage_bucket": "studysync-83d68.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:35575977219:android:e5246b8efc9e56027f4536",
+        "android_client_info": {
+          "package_name": "com.example.studysync_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDeCntSuq_qsCvMsdjiTqk_due_Yp0xqIs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
