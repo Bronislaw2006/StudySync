@@ -1,0 +1,20 @@
+﻿Analyzing studysync_app...                                      
+
+   info - Unnecessary use of multiple underscores - lib\features\dashboard\progress_screen.dart:155:31 - unnecessary_underscores
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\dashboard\recent_activity_item.dart:38:34 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\dashboard\sidebar.dart:139:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\dashboard\sidebar.dart:159:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\dashboard\sidebar.dart:188:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\dashboard\sidebar.dart:247:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\dashboard\sidebar.dart:250:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\dashboard\sidebar.dart:259:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\dashboard\sidebar.dart:561:32 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\features\flashcards\flashcard_editor.dart:49:19 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\features\groups\group_details_screen.dart:205:33 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\features\groups\groups_screen.dart:71:18 - use_build_context_synchronously
+   info - Unnecessary use of multiple underscores - lib\features\notes\folder_contents_screen.dart:259:43 - unnecessary_underscores
+   info - Don't use 'BuildContext's across async gaps - lib\features\settings\settings_screen.dart:260:32 - use_build_context_synchronously
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\features\tests\test_creator_screen.dart:553:11 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\features\tests\test_creator_screen.dart:554:11 - deprecated_member_use
+   info - Statements in a while should be enclosed in a block - lib\services\csv_test_parser.dart:81:51 - curly_braces_in_flow_control_structures
+
