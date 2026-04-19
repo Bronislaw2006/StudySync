@@ -1,13 +1,16 @@
-import 'dart:io';
+import 'dart:convert';
+import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:open_file/open_file.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/auth/auth_controller.dart';
 import '../../core/auth/auth_service.dart';
+import '../../core/constants/responsive.dart';
+import '../../core/platform/file_action_service.dart';
 import '../../models/groups_model.dart';
 import '../../services/groups_repository.dart';
 import '../../services/tests_repository.dart';
@@ -20,12 +23,12 @@ class GroupDetailsScreen extends StatefulWidget {
   const GroupDetailsScreen({super.key, required this.group});
 
   @override
-  State<GroupDetailsScreen> createState() =>
-      _GroupDetailsScreenState();
+  State<GroupDetailsScreen> createState() => _GroupDetailsScreenState();
 }
 
 class _GroupDetailsScreenState extends State<GroupDetailsScreen>
     with SingleTickerProviderStateMixin {
+  static const _imageExtensions = {'jpg', 'jpeg', 'png'};
   late StudyGroup _group;
   late TabController _tabController;
 
@@ -54,6 +57,8 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen>
   }
 
   Future<void> _addAnnouncement() async {
+    final actorUsername = context.read<AuthController>().username;
+    if (actorUsername == null || actorUsername.isEmpty) return;
     final controller = TextEditingController();
 
     final text = await showDialog<String>(
@@ -89,6 +94,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen>
         content: text,
         createdAt: DateTime.now(),
       ),
+      actorUsername,
     );
 
     _reload();
@@ -98,59 +104,90 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen>
     final ok = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (_) => TestCreatorScreen(
-          groupId: _group.id,
-          groupName: _group.name,
-        ),
+        builder: (_) =>
+            TestCreatorScreen(groupId: _group.id, groupName: _group.name),
       ),
     );
     if (ok == true) await _reload();
   }
 
   Future<void> _pickMaterial() async {
+    final actorUsername = context.read<AuthController>().username;
+    if (actorUsername == null || actorUsername.isEmpty) return;
     final result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['pdf', 'jpg', 'png'],
+      type: FileType.any,
+      withData: true,
     );
 
     if (result == null) return;
 
     final file = result.files.single;
-    if (file.path == null) return;
+    
+    // On web, accessing file.path throws an exception
+    final safePath = kIsWeb ? null : file.path;
+    
+    if (safePath == null && file.bytes == null) return;
+    
+    // Manually get extension to avoid web platform null issues
+    final extension = _fileExtension(file.name, safePath ?? '').toLowerCase();
+    
+    // Validate extension manually
+    if (!['pdf', 'jpg', 'jpeg', 'png'].contains(extension)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Invalid file type. Only PDF and images are allowed.')),
+        );
+      }
+      return;
+    }
 
     await GroupsRepository.addMaterial(
       _group.id,
       GroupMaterial(
         id: const Uuid().v4(),
         name: file.name,
-        path: file.path!,
-        type: file.extension == 'pdf' ? 'pdf' : 'image',
+        path: safePath ?? '',
+        type: extension == 'pdf' ? 'pdf' : 'image',
+        bytesBase64: file.bytes == null ? null : base64Encode(file.bytes!),
         createdAt: DateTime.now(),
       ),
+      actorUsername,
     );
 
     await _reload();
   }
 
   void _openMaterial(GroupMaterial material) {
-    if (File(material.path).existsSync()) {
-      OpenFile.open(material.path);
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('File not found')),
-      );
-    }
+    platformFileActions
+        .openStoredFile(
+          fileName: material.name,
+          mimeType: material.type == 'pdf'
+              ? 'application/pdf'
+              : 'image/${_fileExtension(material.name, material.path) == 'png' ? 'png' : 'jpeg'}',
+          path: material.path,
+          bytesBase64: material.bytesBase64,
+        )
+        .then((opened) {
+          if (!opened && mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('This file cannot be opened on this platform.'),
+              ),
+            );
+          }
+        });
   }
 
   Future<void> _deleteMaterial(GroupMaterial material) async {
-    await GroupsRepository.removeMaterial(
-      _group.id,
-      material.id,
-    );
+    final actorUsername = context.read<AuthController>().username;
+    if (actorUsername == null || actorUsername.isEmpty) return;
+    await GroupsRepository.removeMaterial(_group.id, material.id, actorUsername);
     await _reload();
   }
 
   Future<void> _addStudent() async {
+    final actorUsername = context.read<AuthController>().username;
+    if (actorUsername == null || actorUsername.isEmpty) return;
     final controller = TextEditingController();
     String? error;
 
@@ -171,10 +208,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen>
                 ),
                 if (error != null) ...[
                   const SizedBox(height: 8),
-                  Text(
-                    error!,
-                    style: const TextStyle(color: Colors.red),
-                  ),
+                  Text(error!, style: const TextStyle(color: Colors.red)),
                 ],
               ],
             ),
@@ -193,8 +227,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen>
                     return;
                   }
 
-                  final exists =
-                      await AuthService.userExists(value);
+                  final exists = await AuthService.userExists(value);
                   if (!exists) {
                     setState(() {
                       error = 'User not found';
@@ -215,12 +248,18 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen>
 
     if (username == null || username.isEmpty) return;
 
-    await GroupsRepository.addStudent(_group.id, username);
+    await GroupsRepository.addStudent(
+      _group.id,
+      username,
+      actorUsername: actorUsername,
+    );
     await _reload();
   }
 
   Future<void> _removeStudent(String username) async {
-    await GroupsRepository.removeStudent(_group.id, username);
+    final actorUsername = context.read<AuthController>().username;
+    if (actorUsername == null || actorUsername.isEmpty) return;
+    await GroupsRepository.removeStudent(_group.id, username, actorUsername);
     await _reload();
   }
 
@@ -246,8 +285,71 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen>
       ),
     );
     if (confirm != true || !mounted) return;
-    await GroupsRepository.deleteGroup(_group.id);
+    final actorUsername = context.read<AuthController>().username;
+    if (actorUsername == null || actorUsername.isEmpty) return;
+    await GroupsRepository.deleteGroup(_group.id, actorUsername);
     if (mounted) Navigator.of(context).pop();
+  }
+
+  bool _isImageMaterial(GroupMaterial material) {
+    final extension = _fileExtension(material.name, material.path);
+    return material.type == 'image' && _imageExtensions.contains(extension);
+  }
+
+  String _fileExtension(String name, String path) {
+    final source = path.isNotEmpty ? path : name;
+    final dot = source.lastIndexOf('.');
+    if (dot == -1 || dot == source.length - 1) {
+      return '';
+    }
+    return source.substring(dot + 1).toLowerCase();
+  }
+
+  Uint8List? _decodeBytes(String? value) {
+    if (value == null || value.isEmpty) {
+      return null;
+    }
+    try {
+      return base64Decode(value);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Widget _buildMaterialPreview(GroupMaterial material) {
+    final bytes = _decodeBytes(material.bytesBase64);
+    if (_isImageMaterial(material) && bytes != null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Image.memory(
+          bytes,
+          height: 96,
+          width: double.infinity,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) =>
+              _buildMaterialIcon(material),
+        ),
+      );
+    }
+
+    return Container(
+      height: 96,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: _buildMaterialIcon(material),
+    );
+  }
+
+  Widget _buildMaterialIcon(GroupMaterial material) {
+    final isPdf = material.type == 'pdf';
+    return Icon(
+      isPdf ? Icons.picture_as_pdf : Icons.insert_drive_file_rounded,
+      size: 40,
+      color: isPdf ? Colors.red : Colors.blue,
+    );
   }
 
   @override
@@ -263,6 +365,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen>
           title: Text(_group.name),
           bottom: TabBar(
             controller: _tabController,
+            isScrollable: Responsive.isCompactWidth(context),
             tabs: const [
               Tab(text: 'Announcements'),
               Tab(text: 'Materials'),
@@ -296,25 +399,32 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen>
           children: [
             _buildAnnouncementsTab(),
             _buildMaterialsTab(),
-            _buildTestsTab(),
+            _buildTestsTab(isOwnerOrAdmin),
             _buildMembersTab(isOwnerOrAdmin),
           ],
         ),
-        floatingActionButton: isOwnerOrAdmin &&
-                (_tabController.index == 0 || _tabController.index == 1)
+        floatingActionButton:
+            isOwnerOrAdmin &&
+                (_tabController.index == 0 ||
+                    _tabController.index == 1 ||
+                    _tabController.index == 2)
             ? FloatingActionButton(
                 heroTag: null,
                 onPressed: () {
                   if (_tabController.index == 0) {
                     _addAnnouncement();
-                  } else {
+                  } else if (_tabController.index == 1) {
                     _pickMaterial();
+                  } else {
+                    _createTest();
                   }
                 },
                 child: Icon(
                   _tabController.index == 0
                       ? Icons.campaign
-                      : Icons.upload_file,
+                      : _tabController.index == 1
+                      ? Icons.upload_file
+                      : Icons.quiz,
                 ),
               )
             : null,
@@ -349,8 +459,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen>
 
   Widget _buildMaterialsTab() {
     final auth = context.watch<AuthController>();
-    final canDelete =
-        auth.isAdmin || auth.username == _group.teacherUsername;
+    final canDelete = auth.isAdmin || auth.username == _group.teacherUsername;
 
     if (_group.materials.isEmpty) {
       return const Center(
@@ -363,16 +472,19 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen>
 
     return GridView.builder(
       padding: const EdgeInsets.all(16),
-      gridDelegate:
-          const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: Responsive.adaptiveColumns(
+          context,
+          minTileWidth: 220,
+          minColumns: 1,
+          maxColumns: 4,
+        ),
         mainAxisSpacing: 20,
         crossAxisSpacing: 20,
       ),
       itemCount: _group.materials.length,
       itemBuilder: (_, index) {
         final m = _group.materials[index];
-        final isPdf = m.type == 'pdf';
 
         return InkWell(
           onTap: () => _openMaterial(m),
@@ -383,15 +495,15 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisAlignment:
-                        MainAxisAlignment.spaceBetween,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Icon(
-                        isPdf
-                            ? Icons.picture_as_pdf
-                            : Icons.image,
-                        size: 32,
-                        color: isPdf ? Colors.red : Colors.blue,
+                      Expanded(
+                        child: Text(
+                          m.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
                       ),
                       if (canDelete)
                         IconButton(
@@ -404,18 +516,11 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen>
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    m.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  _buildMaterialPreview(m),
                   const Spacer(),
                   Text(
                     m.createdAt.toLocal().toString(),
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey,
-                    ),
+                    style: const TextStyle(fontSize: 11, color: Colors.grey),
                   ),
                 ],
               ),
@@ -426,14 +531,30 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen>
     );
   }
 
-  Widget _buildTestsTab() {
+  Widget _buildTestsTab(bool canCreateTest) {
     final tests = _group.tests;
 
     if (tests.isEmpty) {
-      return const Center(
-        child: Text(
-          'No tests linked to this group yet.',
-          textAlign: TextAlign.center,
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'No tests linked to this group yet.',
+                textAlign: TextAlign.center,
+              ),
+              if (canCreateTest) ...[
+                const SizedBox(height: 16),
+                ElevatedButton.icon(
+                  onPressed: _createTest,
+                  icon: const Icon(Icons.quiz),
+                  label: const Text('Create Test'),
+                ),
+              ],
+            ],
+          ),
         ),
       );
     }
@@ -449,15 +570,12 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen>
             subtitle: Text(t.createdAt.toLocal().toString()),
             trailing: const Icon(Icons.play_arrow),
             onTap: () async {
-              final stored =
-                  await TestsRepository.getTestById(t.id);
+              final stored = await TestsRepository.getTestById(t.id);
               if (!mounted) return;
               if (stored == null) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Test not found'),
-                  ),
-                );
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(const SnackBar(content: Text('Test not found')));
                 return;
               }
               await Navigator.of(context).push(
@@ -492,10 +610,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen>
                 children: [
                   const Text(
                     'Join code (share with students)',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
                   ),
                   const SizedBox(height: 4),
                   SelectableText(
@@ -518,9 +633,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen>
         ),
         const Divider(),
         if (students.isEmpty)
-          const ListTile(
-            title: Text('No students in this group yet.'),
-          )
+          const ListTile(title: Text('No students in this group yet.'))
         else
           ...students.map(
             (s) => ListTile(
@@ -539,4 +652,3 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen>
     );
   }
 }
-

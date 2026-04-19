@@ -13,7 +13,7 @@ class StoredTest {
   final DateTime createdAt;
   final bool allowStudentViewResults;
   final bool allowStudentViewClassCharts;
-  final String source;  // 'manual' | 'csv'
+  final String source; // 'manual' | 'csv'
 
   StoredTest({
     required this.id,

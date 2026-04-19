@@ -5,12 +5,23 @@ import 'package:provider/provider.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/auth/auth_controller.dart';
+import '../../core/constants/responsive.dart';
 import '../../core/widgets/app_background.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   List<PaletteStyle> _paletteOptionsForRole(UserRole? role) {
+    final premiumOptions = [
+      PaletteStyle.neonCyberpunk,
+      PaletteStyle.pastelDream,
+      PaletteStyle.midnightGold,
+      PaletteStyle.synthwave,
+      PaletteStyle.neonSunset,
+      PaletteStyle.quantumBlue,
+      PaletteStyle.crimsonShadow,
+    ];
+
     switch (role) {
       case UserRole.teacher:
         return [
@@ -18,6 +29,7 @@ class SettingsScreen extends StatelessWidget {
           PaletteStyle.teacherWarm,
           PaletteStyle.oceanTeal,
           PaletteStyle.forestGreen,
+          ...premiumOptions,
         ];
       case UserRole.admin:
         return [
@@ -25,6 +37,7 @@ class SettingsScreen extends StatelessWidget {
           PaletteStyle.adminNeutral,
           PaletteStyle.corporateBlue,
           PaletteStyle.modernPurple,
+          ...premiumOptions,
         ];
       case UserRole.student:
       default:
@@ -33,6 +46,7 @@ class SettingsScreen extends StatelessWidget {
           PaletteStyle.studentFocused,
           PaletteStyle.corporateBlue,
           PaletteStyle.sunsetOrange,
+          ...premiumOptions,
         ];
     }
   }
@@ -61,6 +75,20 @@ class SettingsScreen extends StatelessWidget {
         return 'Sunset Orange';
       case PaletteStyle.forestGreen:
         return 'Forest Green';
+      case PaletteStyle.neonCyberpunk:
+        return 'Neon Cyberpunk';
+      case PaletteStyle.pastelDream:
+        return 'Pastel Dream';
+      case PaletteStyle.midnightGold:
+        return 'Midnight Gold';
+      case PaletteStyle.synthwave:
+        return 'Synthwave';
+      case PaletteStyle.neonSunset:
+        return 'Neon Sunset';
+      case PaletteStyle.quantumBlue:
+        return 'Quantum Blue';
+      case PaletteStyle.crimsonShadow:
+        return 'Crimson Shadow';
     }
   }
 
@@ -74,6 +102,16 @@ class SettingsScreen extends StatelessWidget {
         return 'Grid Glow';
       case BackgroundStyle.mesh:
         return 'Mesh';
+      case BackgroundStyle.aurora:
+        return 'Aurora 3D';
+      case BackgroundStyle.cyberpunk:
+        return 'Cyberpunk';
+      case BackgroundStyle.neon3D:
+        return 'Neon 3D';
+      case BackgroundStyle.matrix3D:
+        return 'Matrix 3D';
+      case BackgroundStyle.liquid3D:
+        return 'Liquid 3D';
     }
   }
 
@@ -101,6 +139,20 @@ class SettingsScreen extends StatelessWidget {
         return AppPalette.sunsetOrange;
       case PaletteStyle.forestGreen:
         return AppPalette.forestGreen;
+      case PaletteStyle.neonCyberpunk:
+        return AppPalette.neonCyberpunk;
+      case PaletteStyle.pastelDream:
+        return AppPalette.pastelDream;
+      case PaletteStyle.midnightGold:
+        return AppPalette.midnightGold;
+      case PaletteStyle.synthwave:
+        return AppPalette.synthwave;
+      case PaletteStyle.neonSunset:
+        return AppPalette.neonSunset;
+      case PaletteStyle.quantumBlue:
+        return AppPalette.quantumBlue;
+      case PaletteStyle.crimsonShadow:
+        return AppPalette.crimsonShadow;
     }
   }
 
@@ -121,10 +173,7 @@ class SettingsScreen extends StatelessWidget {
     return Container(
       height: 10,
       width: 10,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 
@@ -139,7 +188,12 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: AppBackground(
-        padding: const EdgeInsets.all(32),
+        padding: Responsive.paddingAll(
+          context,
+          mobile: 12,
+          tablet: 20,
+          desktop: 32,
+        ),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,8 +228,7 @@ class SettingsScreen extends StatelessWidget {
                           return ChoiceChip(
                             label: Text(_backgroundLabel(style)),
                             selected: theme.backgroundStyle == style,
-                            onSelected: (_) =>
-                                theme.setBackgroundStyle(style),
+                            onSelected: (_) => theme.setBackgroundStyle(style),
                           );
                         }).toList(),
                       ),
@@ -194,17 +247,16 @@ class SettingsScreen extends StatelessWidget {
                         children: paletteOptions.map((style) {
                           final palette = _paletteForStyle(style);
                           return ChoiceChip(
-                            label: Row(
-                              mainAxisSize: MainAxisSize.min,
+                            label: Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 10,
                               children: [
                                 Text(_paletteLabel(style)),
-                                const SizedBox(width: 10),
                                 _paletteSwatch(palette),
                               ],
                             ),
                             selected: theme.paletteStyle == style,
-                            onSelected: (_) =>
-                                theme.setPaletteStyle(style),
+                            onSelected: (_) => theme.setPaletteStyle(style),
                           );
                         }).toList(),
                       ),
@@ -240,8 +292,8 @@ class SettingsScreen extends StatelessWidget {
                         auth.isAdmin
                             ? 'Administrator'
                             : auth.isTeacher
-                                ? 'Teacher'
-                                : 'Student',
+                            ? 'Teacher'
+                            : 'Student',
                       ),
                     ),
                   ],
@@ -258,8 +310,7 @@ class SettingsScreen extends StatelessWidget {
                 onPressed: () async {
                   await auth.logout();
                   if (!context.mounted) return;
-                  Navigator.of(context)
-                      .popUntil((route) => route.isFirst);
+                  Navigator.of(context).popUntil((route) => route.isFirst);
                 },
               ),
             ],

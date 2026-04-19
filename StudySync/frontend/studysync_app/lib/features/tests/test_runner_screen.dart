@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/auth/auth_controller.dart';
+import '../../core/constants/responsive.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../models/stored_test_model.dart';
@@ -17,12 +18,7 @@ class TestRunnerScreen extends StatefulWidget {
   final String? groupId;
   final String? testTitle;
 
-  const TestRunnerScreen({
-    super.key,
-    this.test,
-    this.groupId,
-    this.testTitle,
-  });
+  const TestRunnerScreen({super.key, this.test, this.groupId, this.testTitle});
 
   @override
   State<TestRunnerScreen> createState() => _TestRunnerScreenState();
@@ -191,11 +187,7 @@ class _TestRunnerScreenState extends State<TestRunnerScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.quiz,
-                          size: 64,
-                          color: colors.primary,
-                        ),
+                        Icon(Icons.quiz, size: 64, color: colors.primary),
                         const SizedBox(height: 24),
                         Text(
                           widget.test?.title ?? widget.testTitle ?? 'Test',
@@ -226,7 +218,9 @@ class _TestRunnerScreenState extends State<TestRunnerScreen> {
                           onPressed: _questions.isEmpty ? null : _startTest,
                           icon: const Icon(Icons.play_arrow),
                           label: Text(
-                            _questions.isEmpty ? 'No Questions Available' : 'Start Test',
+                            _questions.isEmpty
+                                ? 'No Questions Available'
+                                : 'Start Test',
                           ),
                           style: ElevatedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(
@@ -256,33 +250,41 @@ class _TestRunnerScreenState extends State<TestRunnerScreen> {
         title: Text(widget.test?.title ?? 'Test'),
         backgroundColor: colors.surface,
         actions: [
-          Container(
-            margin: const EdgeInsets.only(right: 16),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: _timeLeft < 60
-                  ? Colors.red
-                  : palette.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.timer,
-                  color: _timeLeft < 60 ? Colors.white : palette.primary,
-                  size: 20,
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  _formattedTime,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: _timeLeft < 60 ? Colors.white : palette.primary,
-                  ),
+                decoration: BoxDecoration(
+                  color: _timeLeft < 60
+                      ? Colors.red
+                      : palette.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(20),
                 ),
-              ],
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.timer,
+                      color: _timeLeft < 60 ? Colors.white : palette.primary,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      _formattedTime,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: _timeLeft < 60 ? Colors.white : palette.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ],
@@ -296,9 +298,16 @@ class _TestRunnerScreenState extends State<TestRunnerScreen> {
             minHeight: 6,
           ),
           Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            padding: Responsive.paddingAll(
+              context,
+              mobile: 12,
+              tablet: 16,
+              desktop: 16,
+            ),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              runSpacing: 8,
+              spacing: 12,
               children: [
                 Text(
                   'Question ${_current + 1} of ${_questions.length}',
@@ -309,10 +318,14 @@ class _TestRunnerScreenState extends State<TestRunnerScreen> {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
-                    color: _getDifficultyColor(question.difficulty)
-                        .withValues(alpha: 0.1),
+                    color: _getDifficultyColor(
+                      question.difficulty,
+                    ).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -329,7 +342,12 @@ class _TestRunnerScreenState extends State<TestRunnerScreen> {
           ),
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: Responsive.paddingAll(
+                context,
+                mobile: 12,
+                tablet: 16,
+                desktop: 16,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -363,7 +381,9 @@ class _TestRunnerScreenState extends State<TestRunnerScreen> {
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
                               border: Border.all(
-                                color: isSelected ? palette.primary : colors.card,
+                                color: isSelected
+                                    ? palette.primary
+                                    : colors.card,
                                 width: isSelected ? 2 : 1,
                               ),
                               borderRadius: BorderRadius.circular(12),
@@ -374,7 +394,9 @@ class _TestRunnerScreenState extends State<TestRunnerScreen> {
                                   width: 32,
                                   height: 32,
                                   decoration: BoxDecoration(
-                                    color: isSelected ? palette.primary : colors.card,
+                                    color: isSelected
+                                        ? palette.primary
+                                        : colors.card,
                                     shape: BoxShape.circle,
                                   ),
                                   child: Center(
@@ -416,7 +438,12 @@ class _TestRunnerScreenState extends State<TestRunnerScreen> {
             ),
           ),
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: Responsive.paddingAll(
+              context,
+              mobile: 12,
+              tablet: 16,
+              desktop: 16,
+            ),
             decoration: BoxDecoration(
               color: colors.surface,
               boxShadow: [
@@ -427,7 +454,10 @@ class _TestRunnerScreenState extends State<TestRunnerScreen> {
                 ),
               ],
             ),
-            child: Row(
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 12,
+              runSpacing: 12,
               children: [
                 if (_current > 0)
                   OutlinedButton.icon(
@@ -435,7 +465,6 @@ class _TestRunnerScreenState extends State<TestRunnerScreen> {
                     icon: const Icon(Icons.arrow_back),
                     label: const Text('Previous'),
                   ),
-                const Spacer(),
                 if (_current < _questions.length - 1)
                   ElevatedButton.icon(
                     onPressed: selectedAnswer != null ? _nextQuestion : null,
@@ -460,8 +489,9 @@ class _TestRunnerScreenState extends State<TestRunnerScreen> {
   }
 
   Widget _buildResultScreen(AppThemeColors colors) {
-    final percentage =
-        _questions.isNotEmpty ? (_score / _questions.length * 100).round() : 0;
+    final percentage = _questions.isNotEmpty
+        ? (_score / _questions.length * 100).round()
+        : 0;
 
     late final String message;
     late final IconData icon;

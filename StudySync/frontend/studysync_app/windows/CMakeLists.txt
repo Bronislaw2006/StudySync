@@ -2,6 +2,13 @@
 cmake_minimum_required(VERSION 3.14)
 project(studysync_app LANGUAGES CXX)
 
+# FlutterFire's bundled Firebase C++ SDK still declares
+# `cmake_minimum_required(VERSION 3.1)`. CMake 4.x rejects that unless a
+# policy minimum is provided explicitly.
+if(CMAKE_VERSION VERSION_GREATER_EQUAL "4.0")
+  set(CMAKE_POLICY_VERSION_MINIMUM "3.5")
+endif()
+
 # The name of the executable created for the application. Change this to change
 # the on-disk name of your application.
 set(BINARY_NAME "studysync_app")

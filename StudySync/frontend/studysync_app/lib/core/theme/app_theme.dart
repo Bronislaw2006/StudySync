@@ -16,6 +16,11 @@ enum BackgroundStyle {
   softGradient,
   gridGlow,
   mesh,
+  aurora,
+  cyberpunk,
+  neon3D,
+  matrix3D,
+  liquid3D,
 }
 
 enum PaletteStyle {
@@ -30,6 +35,13 @@ enum PaletteStyle {
   oceanTeal,
   sunsetOrange,
   forestGreen,
+  neonCyberpunk,
+  pastelDream,
+  midnightGold,
+  synthwave,
+  neonSunset,
+  quantumBlue,
+  crimsonShadow,
 }
 
 /// Container class for theme colors used in UI widgets
@@ -254,6 +266,98 @@ class AppPalette {
         Color(0xFF2E7D32),
         Color(0xFF43A047),
       ],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+  );
+
+  // New Premium / 3D Palettes
+  static const neonCyberpunk = AppPalette(
+    primary: Color(0xFFFF00FF),
+    accent: Color(0xFF00FFFF),
+    success: Color(0xFF39FF14),
+    warning: Color(0xFFFFFF00),
+    danger: Color(0xFFFF3131),
+    heroGradient: LinearGradient(
+      colors: [Color(0xFFFF00FF), Color(0xFF00FFFF)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+  );
+
+  static const pastelDream = AppPalette(
+    primary: Color(0xFFB5EAD7),
+    accent: Color(0xFFFFB7B2),
+    success: Color(0xFFE2F0CB),
+    warning: Color(0xFFFFDAC1),
+    danger: Color(0xFFFF9AA2),
+    heroGradient: LinearGradient(
+      colors: [Color(0xFFB5EAD7), Color(0xFFFFB7B2)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+  );
+
+  static const midnightGold = AppPalette(
+    primary: Color(0xFFD4AF37),
+    accent: Color(0xFFC5B358),
+    success: Color(0xFF85929E),
+    warning: Color(0xFFF39C12),
+    danger: Color(0xFFE74C3C),
+    heroGradient: LinearGradient(
+      colors: [Color(0xFFD4AF37), Color(0xFFF39C12)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+  );
+
+  static const synthwave = AppPalette(
+    primary: Color(0xFF3A0CA3),
+    accent: Color(0xFFF72585),
+    success: Color(0xFF00F5D4),
+    warning: Color(0xFFFF006E),
+    danger: Color(0xFFD00000),
+    heroGradient: LinearGradient(
+      colors: [Color(0xFF3A0CA3), Color(0xFFF72585)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+  );
+
+  static const neonSunset = AppPalette(
+    primary: Color(0xFFFF512F),
+    accent: Color(0xFFDD2476),
+    success: Color(0xFF28C76F),
+    warning: Color(0xFFFFB88C),
+    danger: Color(0xFFEB3349),
+    heroGradient: LinearGradient(
+      colors: [Color(0xFFFF512F), Color(0xFFDD2476)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+  );
+
+  static const quantumBlue = AppPalette(
+    primary: Color(0xFF00C9FF),
+    accent: Color(0xFF92FE9D),
+    success: Color(0xFF1D976C),
+    warning: Color(0xFFF1F2B5),
+    danger: Color(0xFFCB2D3E),
+    heroGradient: LinearGradient(
+      colors: [Color(0xFF00C9FF), Color(0xFF92FE9D)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+  );
+
+  static const crimsonShadow = AppPalette(
+    primary: Color(0xFF141E30),
+    accent: Color(0xFF243B55),
+    success: Color(0xFF00B09B),
+    warning: Color(0xFFF09819),
+    danger: Color(0xFFED213A),
+    heroGradient: LinearGradient(
+      colors: [Color(0xFF141E30), Color(0xFF243B55)],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     ),

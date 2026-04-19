@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/auth/auth_controller.dart';
 import '../../core/constants/responsive.dart';
+import '../../core/theme/theme_controller.dart';
 import '../flashcards/flashcards_screen.dart';
 import '../groups/groups_screen.dart';
 import '../notes/notes_screen.dart';
@@ -38,36 +39,12 @@ class _MainNavigationState extends State<MainNavigation> {
           page: DashboardScreen(onQuickNavigate: _navigateTo),
           label: 'Dashboard',
         ),
-        const _SectionConfig(
-          section: MainSection.notes,
-          page: NotesScreen(),
-          label: 'Notes',
-        ),
-        const _SectionConfig(
-          section: MainSection.flashcards,
-          page: FlashcardsScreen(),
-          label: 'Flashcards',
-        ),
-        const _SectionConfig(
-          section: MainSection.tests,
-          page: TestsScreen(),
-          label: 'Tests',
-        ),
-        const _SectionConfig(
-          section: MainSection.groups,
-          page: GroupsScreen(),
-          label: 'Groups',
-        ),
-        const _SectionConfig(
-          section: MainSection.progress,
-          page: ProgressScreen(),
-          label: 'Analytics',
-        ),
-        const _SectionConfig(
-          section: MainSection.settings,
-          page: SettingsScreen(),
-          label: 'Settings',
-        ),
+        const _SectionConfig(section: MainSection.notes, page: NotesScreen(), label: 'Notes'),
+        const _SectionConfig(section: MainSection.flashcards, page: FlashcardsScreen(), label: 'Flashcards'),
+        const _SectionConfig(section: MainSection.tests, page: TestsScreen(), label: 'Tests'),
+        const _SectionConfig(section: MainSection.groups, page: GroupsScreen(), label: 'Groups'),
+        const _SectionConfig(section: MainSection.progress, page: ProgressScreen(), label: 'Analytics'),
+        const _SectionConfig(section: MainSection.settings, page: SettingsScreen(), label: 'Settings'),
       ];
     }
 
@@ -78,31 +55,12 @@ class _MainNavigationState extends State<MainNavigation> {
           page: DashboardScreen(onQuickNavigate: _navigateTo),
           label: 'Dashboard',
         ),
-        const _SectionConfig(
-          section: MainSection.notes,
-          page: NotesScreen(),
-          label: 'Manage Notes',
-        ),
-        const _SectionConfig(
-          section: MainSection.tests,
-          page: TestsScreen(),
-          label: 'Create Tests',
-        ),
-        const _SectionConfig(
-          section: MainSection.groups,
-          page: GroupsScreen(),
-          label: 'Groups',
-        ),
-        const _SectionConfig(
-          section: MainSection.progress,
-          page: ProgressScreen(),
-          label: 'Analytics',
-        ),
-        const _SectionConfig(
-          section: MainSection.settings,
-          page: SettingsScreen(),
-          label: 'Settings',
-        ),
+        const _SectionConfig(section: MainSection.notes, page: NotesScreen(), label: 'Manage Notes'),
+        const _SectionConfig(section: MainSection.flashcards, page: FlashcardsScreen(), label: 'Flashcards'),
+        const _SectionConfig(section: MainSection.tests, page: TestsScreen(), label: 'Create Tests'),
+        const _SectionConfig(section: MainSection.groups, page: GroupsScreen(), label: 'Groups'),
+        const _SectionConfig(section: MainSection.progress, page: ProgressScreen(), label: 'Analytics'),
+        const _SectionConfig(section: MainSection.settings, page: SettingsScreen(), label: 'Settings'),
       ];
     }
 
@@ -112,36 +70,12 @@ class _MainNavigationState extends State<MainNavigation> {
         page: DashboardScreen(onQuickNavigate: _navigateTo),
         label: 'Dashboard',
       ),
-      const _SectionConfig(
-        section: MainSection.notes,
-        page: NotesScreen(),
-        label: 'Notes',
-      ),
-      const _SectionConfig(
-        section: MainSection.flashcards,
-        page: FlashcardsScreen(),
-        label: 'Flashcards',
-      ),
-      const _SectionConfig(
-        section: MainSection.tests,
-        page: TestsScreen(),
-        label: 'Tests',
-      ),
-      const _SectionConfig(
-        section: MainSection.groups,
-        page: GroupsScreen(),
-        label: 'Groups',
-      ),
-      const _SectionConfig(
-        section: MainSection.progress,
-        page: ProgressScreen(),
-        label: 'Progress',
-      ),
-      const _SectionConfig(
-        section: MainSection.settings,
-        page: SettingsScreen(),
-        label: 'Settings',
-      ),
+      const _SectionConfig(section: MainSection.notes, page: NotesScreen(), label: 'Notes'),
+      const _SectionConfig(section: MainSection.flashcards, page: FlashcardsScreen(), label: 'Flashcards'),
+      const _SectionConfig(section: MainSection.tests, page: TestsScreen(), label: 'Tests'),
+      const _SectionConfig(section: MainSection.groups, page: GroupsScreen(), label: 'Groups'),
+      const _SectionConfig(section: MainSection.progress, page: ProgressScreen(), label: 'Progress'),
+      const _SectionConfig(section: MainSection.settings, page: SettingsScreen(), label: 'Settings'),
     ];
   }
 
@@ -151,9 +85,7 @@ class _MainNavigationState extends State<MainNavigation> {
     if (_lastRole != auth.role || _sections.isEmpty) {
       _lastRole = auth.role;
       _sections = _buildSections(auth);
-      if (!_sections.any(
-        (section) => section.section == _selectedSectionNotifier.value,
-      )) {
+      if (!_sections.any((section) => section.section == _selectedSectionNotifier.value)) {
         _selectedSectionNotifier.value = _sections.first.section;
       }
     }
@@ -175,25 +107,44 @@ class _MainNavigationState extends State<MainNavigation> {
         final pages = sections.map((section) => section.page).toList();
 
         if (Responsive.isMobile(context)) {
+          final theme = context.watch<ThemeController>();
+          final colors = theme.colors;
+
           return Scaffold(
             body: SafeArea(
-              child: IndexedStack(
-                index: stackIndex,
-                children: pages,
-              ),
+              child: IndexedStack(index: stackIndex, children: pages),
             ),
-            bottomNavigationBar: BottomNavigationBar(
-              currentIndex: stackIndex,
-              type: BottomNavigationBarType.fixed,
-              onTap: (index) => _navigateTo(sections[index].section),
-              items: sections
-                  .map(
-                    (section) => BottomNavigationBarItem(
-                      icon: Icon(_iconForSection(section.section)),
-                      label: section.label,
-                    ),
-                  )
-                  .toList(),
+            bottomNavigationBar: Container(
+              margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+              decoration: BoxDecoration(
+                color: colors.surface.withValues(alpha: 0.94),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: colors.textSecondary.withValues(alpha: 0.08),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 20,
+                    offset: const Offset(0, 12),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: BottomNavigationBar(
+                  currentIndex: stackIndex,
+                  onTap: (index) => _navigateTo(sections[index].section),
+                  items: sections
+                      .map(
+                        (section) => BottomNavigationBarItem(
+                          icon: Icon(_iconForSection(section.section)),
+                          label: section.label,
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
             ),
           );
         }
@@ -214,10 +165,7 @@ class _MainNavigationState extends State<MainNavigation> {
                 onSectionSelected: _navigateTo,
               ),
               Expanded(
-                child: IndexedStack(
-                  index: stackIndex,
-                  children: pages,
-                ),
+                child: IndexedStack(index: stackIndex, children: pages),
               ),
             ],
           ),

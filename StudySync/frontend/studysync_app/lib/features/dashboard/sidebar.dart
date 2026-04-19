@@ -1,10 +1,10 @@
-//sidebar.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/auth/auth_controller.dart';
-import '../../core/theme/theme_controller.dart';
-import '../../core/theme/app_theme.dart';
 import '../../core/constants/responsive.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/theme/theme_controller.dart';
 import 'main_sections.dart';
 
 void _showAdminPanel(BuildContext context) {
@@ -49,20 +49,45 @@ class DashboardSidebar extends StatelessWidget {
     return Container(
       width: sidebarWidth,
       decoration: BoxDecoration(
-        gradient: theme.backgroundGradient ?? palette.heroGradient,
+        gradient: LinearGradient(
+          colors: [
+            theme.backgroundGradient?.colors.first ?? palette.primary,
+            palette.primary,
+            palette.accent,
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: palette.primary.withValues(alpha: 0.18),
+            blurRadius: 28,
+            offset: const Offset(12, 0),
+          ),
+        ],
       ),
       child: Column(
         children: [
           SizedBox(height: isIconOnly ? 12 : 20),
-          Icon(
-            Icons.school, 
-            size: Responsive.getIconSize(context, base: 32), 
-            color: Colors.white
+          Container(
+            padding: EdgeInsets.all(isIconOnly ? 10 : 14),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.16),
+              ),
+            ),
+            child: Icon(
+              Icons.school,
+              size: Responsive.getIconSize(context, base: 30),
+              color: Colors.white,
+            ),
           ),
           if (!isIconOnly) ...[
             const SizedBox(height: 12),
             const Text(
-              "StudySync",
+              'StudySync',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 18,
@@ -73,22 +98,21 @@ class DashboardSidebar extends StatelessWidget {
           const SizedBox(height: 24),
           for (final item in items) _navItem(item, isIconOnly),
           const Spacer(),
-          // Admin Panel Button in Bottom Left
           if (auth.isAdmin)
             Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: isIconOnly ? 6 : 16, 
-                vertical: 8
+                horizontal: isIconOnly ? 6 : 16,
+                vertical: 8,
               ),
-              child: isIconOnly 
-                ? _adminIconButton(context)
-                : _AdminPanelButton(),
+              child: isIconOnly
+                  ? _adminIconButton(context)
+                  : const _AdminPanelButton(),
             ),
           Padding(
             padding: EdgeInsets.all(isIconOnly ? 8 : 16),
             child: isIconOnly
-              ? _compactUserInfo(auth, theme)
-              : _fullUserInfo(auth, theme),
+                ? _compactUserInfo(auth, theme)
+                : _fullUserInfo(auth, theme),
           ),
         ],
       ),
@@ -100,50 +124,60 @@ class DashboardSidebar extends StatelessWidget {
       backgroundColor: Colors.white,
       radius: 16,
       child: Text(
-        auth.username?.substring(0, 1).toUpperCase() ?? "?",
+        auth.username?.substring(0, 1).toUpperCase() ?? '?',
         style: TextStyle(color: theme.primary, fontSize: 12),
       ),
     );
   }
 
   Widget _fullUserInfo(AuthController auth, AppTheme theme) {
-    return Row(
-      children: [
-        CircleAvatar(
-          backgroundColor: Colors.white,
-          child: Text(
-            auth.username?.substring(0, 1).toUpperCase() ?? "?",
-            style: TextStyle(color: theme.primary),
-          ),
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.14),
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                auth.username ?? "",
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-              Text(
-                auth.isAdmin
-                    ? "Administrator"
-                    : auth.isTeacher
-                        ? "Teacher"
-                        : "Student",
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.7),
-                  fontSize: 11,
-                ),
-              ),
-            ],
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            backgroundColor: Colors.white,
+            child: Text(
+              auth.username?.substring(0, 1).toUpperCase() ?? '?',
+              style: TextStyle(color: theme.primary),
+            ),
           ),
-        ),
-      ],
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  auth.username ?? '',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  auth.isAdmin
+                      ? 'Administrator'
+                      : auth.isTeacher
+                          ? 'Teacher'
+                          : 'Student',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -152,12 +186,15 @@ class DashboardSidebar extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: () => _showAdminPanel(context),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.22),
+            ),
           ),
           child: const Icon(
             Icons.admin_panel_settings,
@@ -170,26 +207,32 @@ class DashboardSidebar extends StatelessWidget {
   }
 
   Widget _navItem(SidebarItemData item, bool isIconOnly) {
-    final bool active = item.section == selectedSection;
+    final active = item.section == selectedSection;
 
     return InkWell(
       onTap: () => onSectionSelected(item.section),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         margin: EdgeInsets.symmetric(
-          horizontal: isIconOnly ? 6 : 16, 
-          vertical: 4
+          horizontal: isIconOnly ? 6 : 16,
+          vertical: 4,
         ),
         padding: EdgeInsets.symmetric(
-          vertical: isIconOnly ? 10 : 12, 
-          horizontal: isIconOnly ? 8 : 16
+          vertical: isIconOnly ? 10 : 12,
+          horizontal: isIconOnly ? 8 : 16,
         ),
         decoration: BoxDecoration(
-          color: active ? Colors.white.withValues(alpha: 0.2) : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
+          color: active ? Colors.white.withValues(alpha: 0.18) : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: active
+                ? Colors.white.withValues(alpha: 0.22)
+                : Colors.transparent,
+          ),
         ),
         child: Row(
-          mainAxisAlignment: isIconOnly ? MainAxisAlignment.center : MainAxisAlignment.start,
+          mainAxisAlignment:
+              isIconOnly ? MainAxisAlignment.center : MainAxisAlignment.start,
           children: [
             Icon(
               _getIconForSection(item.section),
@@ -201,7 +244,11 @@ class DashboardSidebar extends StatelessWidget {
               Expanded(
                 child: Text(
                   item.label,
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -232,8 +279,9 @@ class DashboardSidebar extends StatelessWidget {
   }
 }
 
-// Admin Panel Button Widget
 class _AdminPanelButton extends StatelessWidget {
+  const _AdminPanelButton();
+
   @override
   Widget build(BuildContext context) {
     return Material(
@@ -271,7 +319,7 @@ class _AdminPanelButton extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "Admin Panel",
+                      'Admin Panel',
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w600,
@@ -279,7 +327,7 @@ class _AdminPanelButton extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      "Manage users & system",
+                      'Manage users & system',
                       style: TextStyle(
                         color: Colors.white70,
                         fontSize: 11,
@@ -299,10 +347,8 @@ class _AdminPanelButton extends StatelessWidget {
       ),
     );
   }
-
 }
 
-// Admin Panel Bottom Sheet
 class _AdminPanelSheet extends StatelessWidget {
   const _AdminPanelSheet();
 
@@ -316,7 +362,6 @@ class _AdminPanelSheet extends StatelessWidget {
       ),
       child: Column(
         children: [
-          // Handle
           Container(
             margin: const EdgeInsets.only(top: 12),
             width: 40,
@@ -326,7 +371,6 @@ class _AdminPanelSheet extends StatelessWidget {
               borderRadius: BorderRadius.circular(2),
             ),
           ),
-          // Header
           Padding(
             padding: const EdgeInsets.all(20),
             child: Row(
@@ -349,14 +393,14 @@ class _AdminPanelSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Admin Panel",
+                        'Admin Panel',
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       Text(
-                        "System management and analytics",
+                        'System management and analytics',
                         style: TextStyle(
                           color: Colors.grey,
                           fontSize: 14,
@@ -369,20 +413,15 @@ class _AdminPanelSheet extends StatelessWidget {
             ),
           ),
           const Divider(height: 1),
-          // Content
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Quick Actions
                   const Text(
-                    "Quick Actions",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    'Quick Actions',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
                   Row(
@@ -390,8 +429,8 @@ class _AdminPanelSheet extends StatelessWidget {
                       Expanded(
                         child: _AdminActionCard(
                           icon: Icons.people,
-                          title: "Users",
-                          subtitle: "Manage users",
+                          title: 'Users',
+                          subtitle: 'Manage users',
                           color: Colors.blue,
                           onTap: () {},
                         ),
@@ -400,8 +439,8 @@ class _AdminPanelSheet extends StatelessWidget {
                       Expanded(
                         child: _AdminActionCard(
                           icon: Icons.analytics,
-                          title: "Analytics",
-                          subtitle: "View stats",
+                          title: 'Analytics',
+                          subtitle: 'View stats',
                           color: Colors.green,
                           onTap: () {},
                         ),
@@ -414,8 +453,8 @@ class _AdminPanelSheet extends StatelessWidget {
                       Expanded(
                         child: _AdminActionCard(
                           icon: Icons.quiz,
-                          title: "Tests",
-                          subtitle: "Manage tests",
+                          title: 'Tests',
+                          subtitle: 'Manage tests',
                           color: Colors.orange,
                           onTap: () {},
                         ),
@@ -424,8 +463,8 @@ class _AdminPanelSheet extends StatelessWidget {
                       Expanded(
                         child: _AdminActionCard(
                           icon: Icons.group,
-                          title: "Groups",
-                          subtitle: "Manage groups",
+                          title: 'Groups',
+                          subtitle: 'Manage groups',
                           color: Colors.purple,
                           onTap: () {},
                         ),
@@ -433,55 +472,31 @@ class _AdminPanelSheet extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  // System Info
                   const Text(
-                    "System Information",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    'System Information',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(
-                        children: [
-                          _SystemInfoRow(
-                            icon: Icons.people_outline,
-                            label: "Total Users",
-                            value: "24",
-                          ),
-                          const Divider(),
-                          _SystemInfoRow(
-                            icon: Icons.quiz_outlined,
-                            label: "Total Tests",
-                            value: "15",
-                          ),
-                          const Divider(),
-                          _SystemInfoRow(
-                            icon: Icons.group_outlined,
-                            label: "Active Groups",
-                            value: "8",
-                          ),
-                          const Divider(),
-                          _SystemInfoRow(
-                            icon: Icons.check_circle_outline,
-                            label: "Test Submissions",
-                            value: "156",
-                          ),
+                        children: const [
+                          _SystemInfoRow(icon: Icons.people_outline, label: 'Total Users', value: '24'),
+                          Divider(),
+                          _SystemInfoRow(icon: Icons.quiz_outlined, label: 'Total Tests', value: '15'),
+                          Divider(),
+                          _SystemInfoRow(icon: Icons.group_outlined, label: 'Active Groups', value: '8'),
+                          Divider(),
+                          _SystemInfoRow(icon: Icons.check_circle_outline, label: 'Test Submissions', value: '156'),
                         ],
                       ),
                     ),
                   ),
                   const SizedBox(height: 24),
-                  // Recent Activity
                   const Text(
-                    "Recent Activity",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    'Recent Activity',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
                   Card(
@@ -494,8 +509,8 @@ class _AdminPanelSheet extends StatelessWidget {
                             backgroundColor: Colors.green,
                             child: Icon(Icons.person_add, color: Colors.white, size: 18),
                           ),
-                          title: Text("New user registered"),
-                          subtitle: Text("John Doe - 2 min ago"),
+                          title: Text('New user registered'),
+                          subtitle: Text('John Doe - 2 min ago'),
                         ),
                         Divider(height: 1),
                         ListTile(
@@ -503,8 +518,8 @@ class _AdminPanelSheet extends StatelessWidget {
                             backgroundColor: Colors.blue,
                             child: Icon(Icons.quiz, color: Colors.white, size: 18),
                           ),
-                          title: Text("New test created"),
-                          subtitle: Text("Math Quiz - 15 min ago"),
+                          title: Text('New test created'),
+                          subtitle: Text('Math Quiz - 15 min ago'),
                         ),
                         Divider(height: 1),
                         ListTile(
@@ -512,8 +527,8 @@ class _AdminPanelSheet extends StatelessWidget {
                             backgroundColor: Colors.orange,
                             child: Icon(Icons.group_add, color: Colors.white, size: 18),
                           ),
-                          title: Text("New group joined"),
-                          subtitle: Text("Science Class A - 1 hour ago"),
+                          title: Text('New group joined'),
+                          subtitle: Text('Science Class A - 1 hour ago'),
                         ),
                       ],
                     ),
@@ -606,10 +621,7 @@ class _SystemInfoRow extends StatelessWidget {
           Icon(icon, color: Colors.grey[600], size: 20),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(fontSize: 14),
-            ),
+            child: Text(label, style: const TextStyle(fontSize: 14)),
           ),
           Text(
             value,
@@ -623,4 +635,3 @@ class _SystemInfoRow extends StatelessWidget {
     );
   }
 }
-

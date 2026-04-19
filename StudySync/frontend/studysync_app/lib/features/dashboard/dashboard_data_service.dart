@@ -37,7 +37,7 @@ class DashboardDataService {
     UserRole? role,
   ) async {
     // 📁 NOTES (count files + text notes across all folders)
-    final folders = await NotesRepository.getFolders();
+    final folders = await NotesRepository.getFolders(ownerUsername: username);
 
     int notesCount = 0;
     for (final folder in folders) {

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/auth/auth_controller.dart';
+import '../../core/constants/responsive.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../core/widgets/app_background.dart';
-import '../../core/constants/responsive.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -20,21 +20,6 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _signup = false;
   String? _error;
   UserRole _selectedRole = UserRole.student;
-
-  @override
-  void initState() {
-    super.initState();
-    if (kDebugMode) {
-      _userCtrl.text = AuthController.adminUsername;
-      _passCtrl.text = AuthController.adminPassword;
-    }
-  }
-
-  Future<void> _loginAsAdmin() async {
-    _userCtrl.text = AuthController.adminUsername;
-    _passCtrl.text = AuthController.adminPassword;
-    await _submit();
-  }
 
   Future<void> _submit() async {
     final auth = context.read<AuthController>();
@@ -68,22 +53,58 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.watch<ThemeController>().colors;
+    final palette = context.watch<ThemeController>().palette;
+    final isSuccess = _error == 'Signup successful. Please login.';
+
     return Scaffold(
       body: AppBackground(
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
               padding: Responsive.paddingAll(context),
-              child: Builder(
-                builder: (context) => ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: Responsive.cardMaxWidth(context)),
-                  child: Card(
-                    elevation: 8,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: Responsive.cardMaxWidth(context),
+                ),
+                child: Card(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(24),
+                      gradient: LinearGradient(
+                        colors: [
+                          colors.card.withValues(alpha: 0.96),
+                          colors.surface.withValues(alpha: 0.9),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                    ),
                     child: Padding(
                       padding: Responsive.paddingAll(context),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          Container(
+                            height: 74,
+                            width: 74,
+                            decoration: BoxDecoration(
+                              gradient: palette.heroGradient,
+                              borderRadius: BorderRadius.circular(22),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: palette.primary.withValues(alpha: 0.24),
+                                  blurRadius: 18,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.school_rounded,
+                              color: Colors.white,
+                              size: 34,
+                            ),
+                          ),
+                          const SizedBox(height: 20),
                           Text(
                             _signup ? 'Create your account' : 'Welcome back',
                             style: TextStyle(
@@ -97,76 +118,44 @@ class _LoginScreenState extends State<LoginScreen> {
                             _signup
                                 ? 'Choose a role and start learning.'
                                 : 'Sign in to continue your study flow.',
+                            textAlign: TextAlign.center,
                             style: TextStyle(color: colors.textSecondary),
                           ),
-                          if (!_signup) ...[
-                            const SizedBox(height: 16),
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: colors.surface,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Quick access',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      color: colors.textPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    'Admin login: admin / admin123',
-                                    style: TextStyle(color: colors.textSecondary),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: OutlinedButton.icon(
-                                      onPressed: _loginAsAdmin,
-                                      icon: const Icon(Icons.admin_panel_settings),
-                                      label: const Text('Continue as Admin'),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
                           const SizedBox(height: 24),
-
                           TextField(
                             controller: _userCtrl,
-                            decoration: const InputDecoration(labelText: 'Username'),
+                            decoration: const InputDecoration(
+                              labelText: 'Username',
+                              prefixIcon: Icon(Icons.person_outline_rounded),
+                            ),
                           ),
                           const SizedBox(height: 12),
-
                           TextField(
                             controller: _passCtrl,
                             obscureText: true,
-                            decoration: const InputDecoration(labelText: 'Password'),
+                            decoration: const InputDecoration(
+                              labelText: 'Password',
+                              prefixIcon: Icon(Icons.lock_outline_rounded),
+                            ),
                           ),
-
                           if (_signup) ...[
                             const SizedBox(height: 18),
-
                             const Align(
                               alignment: Alignment.centerLeft,
                               child: Text(
-                                "Select Role",
+                                'Select Role',
                                 style: TextStyle(fontWeight: FontWeight.w600),
                               ),
                             ),
-
                             const SizedBox(height: 10),
-
                             Wrap(
                               spacing: 10,
                               children: [
                                 ChoiceChip(
+                                  avatar: const Icon(
+                                    Icons.cast_for_education_rounded,
+                                    size: 18,
+                                  ),
                                   label: const Text('Teacher'),
                                   selected: _selectedRole == UserRole.teacher,
                                   onSelected: (_) => setState(() {
@@ -174,6 +163,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                   }),
                                 ),
                                 ChoiceChip(
+                                  avatar: const Icon(
+                                    Icons.auto_stories_rounded,
+                                    size: 18,
+                                  ),
                                   label: const Text('Student'),
                                   selected: _selectedRole == UserRole.student,
                                   onSelected: (_) => setState(() {
@@ -183,17 +176,33 @@ class _LoginScreenState extends State<LoginScreen> {
                               ],
                             ),
                           ],
-
                           if (_error != null) ...[
-                            const SizedBox(height: 12),
-                            Text(
-                              _error!,
-                              style: const TextStyle(color: Colors.red),
+                            const SizedBox(height: 14),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 12,
+                              ),
+                              decoration: BoxDecoration(
+                                color: (isSuccess ? palette.success : palette.danger)
+                                    .withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: (isSuccess ? palette.success : palette.danger)
+                                      .withValues(alpha: 0.22),
+                                ),
+                              ),
+                              child: Text(
+                                _error!,
+                                style: TextStyle(
+                                  color: isSuccess ? palette.success : palette.danger,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
                           ],
-
                           const SizedBox(height: 24),
-
                           SizedBox(
                             width: double.infinity,
                             child: ElevatedButton(
@@ -201,7 +210,6 @@ class _LoginScreenState extends State<LoginScreen> {
                               child: Text(_signup ? 'Create Account' : 'Login'),
                             ),
                           ),
-
                           TextButton(
                             onPressed: () {
                               setState(() {

@@ -1,9 +1,10 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:open_file/open_file.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/auth/auth_controller.dart';
+import '../../core/platform/file_action_service.dart';
+import '../../core/constants/responsive.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../core/widgets/app_background.dart';
@@ -49,15 +50,25 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
   Future<void> _exportCsv(List<TestResult> results, String testTitle) async {
     final csv = await TestsRepository.exportResultsToCsv(results, testTitle);
-    final filename = '${testTitle.replaceAll(RegExp(r'[^\w]'), '_')}_results.csv';
-    final file = await TestsRepository.saveCsvToFile(csv, filename);
-    if (file != null && await file.exists()) {
-      OpenFile.open(file.path);
+    final filename =
+        '${testTitle.replaceAll(RegExp(r'[^\w]'), '_')}_results.csv';
+    final exported = await platformFileActions.exportTextFile(
+      filename: filename,
+      content: csv,
+      mimeType: 'text/csv',
+    );
+    if (exported) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('CSV exported')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('CSV exported')));
       }
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('CSV export is not available on this platform.'),
+        ),
+      );
     }
   }
 
@@ -73,7 +84,12 @@ class _ProgressScreenState extends State<ProgressScreen> {
     }
 
     return AppBackground(
-      padding: const EdgeInsets.all(24),
+      padding: Responsive.paddingAll(
+        context,
+        mobile: 12,
+        tablet: 20,
+        desktop: 24,
+      ),
       child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,7 +156,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
   Widget _buildPersonalResults(AppThemeColors colors, String? username) {
     final myResults = _results
-        .where((result) => result.username != null && result.username == username)
+        .where(
+          (result) => result.username != null && result.username == username,
+        )
         .toList();
     if (myResults.isEmpty) {
       return const SizedBox.shrink();
@@ -155,7 +173,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
         separatorBuilder: (_, _) => const Divider(height: 1),
         itemBuilder: (_, index) {
           final result = myResults[index];
-          final pct = result.total > 0 ? (result.score / result.total * 100) : 0.0;
+          final pct = result.total > 0
+              ? (result.score / result.total * 100)
+              : 0.0;
           return ListTile(
             title: Text(
               result.testTitle ?? 'Test ${index + 1}',
@@ -180,7 +200,11 @@ class _ProgressScreenState extends State<ProgressScreen> {
         ? _results.where((result) => result.username == username).toList()
         : _results;
     final scores = filtered
-        .map((result) => result.total > 0 ? (result.score / result.total * 100).round() : 0)
+        .map(
+          (result) => result.total > 0
+              ? (result.score / result.total * 100).round()
+              : 0,
+        )
         .toList();
     if (scores.isEmpty) {
       return const SizedBox.shrink();
@@ -207,10 +231,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               showTitles: true,
               getTitlesWidget: (value, meta) => Text(
                 '${value.toInt()}%',
-                style: TextStyle(
-                  color: colors.textSecondary,
-                  fontSize: 10,
-                ),
+                style: TextStyle(color: colors.textSecondary, fontSize: 10),
               ),
               reservedSize: 28,
             ),
@@ -220,16 +241,17 @@ class _ProgressScreenState extends State<ProgressScreen> {
               showTitles: true,
               getTitlesWidget: (value, meta) => Text(
                 value.toInt().toString(),
-                style: TextStyle(
-                  color: colors.textSecondary,
-                  fontSize: 10,
-                ),
+                style: TextStyle(color: colors.textSecondary, fontSize: 10),
               ),
               reservedSize: 28,
             ),
           ),
-          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
         ),
         gridData: FlGridData(show: true, drawVerticalLine: false),
         borderData: FlBorderData(show: false),
@@ -287,19 +309,20 @@ class _ProgressScreenState extends State<ProgressScreen> {
     ];
 
     return PieChart(
-      PieChartData(
-        sections: sections,
-        sectionsSpace: 2,
-        centerSpaceRadius: 30,
-      ),
+      PieChartData(sections: sections, sectionsSpace: 2, centerSpaceRadius: 30),
       duration: const Duration(milliseconds: 300),
     );
   }
 
-  Widget _buildGroupResultsAndExport(AppThemeColors colors, AuthController auth) {
+  Widget _buildGroupResultsAndExport(
+    AppThemeColors colors,
+    AuthController auth,
+  ) {
     final teacherGroups = auth.isAdmin
         ? _groups
-        : _groups.where((group) => group.teacherUsername == auth.username).toList();
+        : _groups
+              .where((group) => group.teacherUsername == auth.username)
+              .toList();
 
     return Column(
       children: teacherGroups.map((group) {
@@ -311,8 +334,10 @@ class _ProgressScreenState extends State<ProgressScreen> {
               return const SizedBox.shrink();
             }
 
-            final testIds =
-                results.map((result) => result.testId).whereType<String>().toSet();
+            final testIds = results
+                .map((result) => result.testId)
+                .whereType<String>()
+                .toSet();
             return Card(
               color: colors.card,
               margin: const EdgeInsets.only(bottom: 12),
@@ -330,8 +355,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 ),
                 children: [
                   ...testIds.map((testId) {
-                    final testResults =
-                        results.where((result) => result.testId == testId).toList();
+                    final testResults = results
+                        .where((result) => result.testId == testId)
+                        .toList();
                     final testTitle = testResults.first.testTitle ?? 'Test';
                     return ListTile(
                       title: Text(testTitle),

@@ -32,6 +32,7 @@ class DemoSeed {
       NotesFolder(
         id: 'demo-folder',
         name: 'Getting Started',
+        ownerUsername: 'demo_student',
         createdAt: DateTime.now(),
         files: const [],
         notes: [
@@ -77,7 +78,7 @@ class DemoSeed {
       StudyGroup(
         id: 'demo-group',
         name: 'Demo Study Group',
-        teacherUsername: 'admin',
+        teacherUsername: 'demo_teacher',
         studentUsernames: const ['demo_student'],
         posts: [
           GroupPost(
@@ -101,7 +102,7 @@ class DemoSeed {
         StoredTest(
           id: 'demo-test',
           title: 'Demo Quiz',
-          creatorUsername: 'admin',
+          creatorUsername: 'demo_teacher',
           questions: [
             TestQuestion(
               id: 'q1',
@@ -130,14 +131,14 @@ class DemoSeed {
     }
 
     await TestsRepository.saveResult(
-      TestResult(
-        id: 'result-1',
-        date: DateTime.now(),
+        TestResult(
+          id: 'result-1',
+          date: DateTime.now(),
         score: 2,
         total: 2,
         groupId: 'demo-group',
-        username: 'admin',
-        testTitle: 'Demo Quiz',
+          username: 'demo_student',
+          testTitle: 'Demo Quiz',
         testId: 'demo-test',
         timeTakenSeconds: 95,
         timeLimitSeconds: 600,

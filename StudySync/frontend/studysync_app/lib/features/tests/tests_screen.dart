@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/auth/auth_controller.dart';
+import '../../core/constants/responsive.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../core/widgets/app_background.dart';
 import '../../models/stored_test_model.dart';
@@ -49,9 +50,7 @@ class _TestsScreenState extends State<TestsScreen> {
   Future<void> _createTest() async {
     final ok = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(
-        builder: (_) => const TestCreatorScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const TestCreatorScreen()),
     );
     if (ok == true) {
       _load();
@@ -61,9 +60,7 @@ class _TestsScreenState extends State<TestsScreen> {
   void _takeTest(StoredTest test) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => AdaptiveTestRunnerScreen(test: test),
-      ),
+      MaterialPageRoute(builder: (_) => AdaptiveTestRunnerScreen(test: test)),
     ).then((_) => _load());
   }
 
@@ -74,12 +71,17 @@ class _TestsScreenState extends State<TestsScreen> {
     final canCreate = auth.isAdmin || auth.isTeacher || auth.isStudent;
 
     return AppBackground(
-      padding: const EdgeInsets.all(32),
+      padding: Responsive.paddingAll(
+        context,
+        mobile: 12,
+        tablet: 20,
+        desktop: 32,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Column(
@@ -101,12 +103,16 @@ class _TestsScreenState extends State<TestsScreen> {
                   ],
                 ),
               ),
-              if (canCreate)
-                ElevatedButton.icon(
-                  onPressed: _createTest,
-                  icon: const Icon(Icons.add),
-                  label: const Text('Create Test'),
+              if (canCreate) ...[
+                const SizedBox(width: 12),
+                Flexible(
+                  child: ElevatedButton.icon(
+                    onPressed: _createTest,
+                    icon: const Icon(Icons.add),
+                    label: const Text('Create Test'),
+                  ),
                 ),
+              ],
             ],
           ),
           const SizedBox(height: 32),
@@ -114,74 +120,72 @@ class _TestsScreenState extends State<TestsScreen> {
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : _personalTests.isEmpty
-                    ? Center(
-                        child: SingleChildScrollView(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 560),
-                            child: Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(32),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.quiz,
-                                      size: 48,
-                                      color: colors.textSecondary,
-                                    ),
-                                    const SizedBox(height: 16),
-                                    Text(
-                                      'No personal tests yet.',
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w600,
-                                        color: colors.textPrimary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      canCreate
-                                          ? 'Create a test or take a group test from your groups.'
-                                          : 'Join a group to take tests.',
-                                      style: TextStyle(
-                                        color: colors.textSecondary,
-                                      ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    if (canCreate) ...[
-                                      const SizedBox(height: 24),
-                                      ElevatedButton(
-                                        onPressed: _createTest,
-                                        child: const Text('Create Test'),
-                                      ),
-                                    ],
-                                  ],
+                ? Center(
+                    child: SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 560),
+                        child: Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(32),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.quiz,
+                                  size: 48,
+                                  color: colors.textSecondary,
                                 ),
-                              ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  'No personal tests yet.',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w600,
+                                    color: colors.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  canCreate
+                                      ? 'Create a test or take a group test from your groups.'
+                                      : 'Join a group to take tests.',
+                                  style: TextStyle(color: colors.textSecondary),
+                                  textAlign: TextAlign.center,
+                                ),
+                                if (canCreate) ...[
+                                  const SizedBox(height: 24),
+                                  ElevatedButton(
+                                    onPressed: _createTest,
+                                    child: const Text('Create Test'),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
                         ),
-                      )
-                    : ListView.builder(
-                        itemCount: _personalTests.length,
-                        itemBuilder: (_, i) {
-                          final test = _personalTests[i];
-                          return Card(
-                            margin: const EdgeInsets.only(bottom: 12),
-                            child: ListTile(
-                              title: Text(test.title),
-                              subtitle: Text(
-                                '${test.questions.length} questions • ${test.timeMinutes} min',
-                              ),
-                              trailing: IconButton(
-                                icon: const Icon(Icons.play_arrow),
-                                onPressed: () => _takeTest(test),
-                              ),
-                              onTap: () => _takeTest(test),
-                            ),
-                          );
-                        },
                       ),
+                    ),
+                  )
+                : ListView.builder(
+                    itemCount: _personalTests.length,
+                    itemBuilder: (_, i) {
+                      final test = _personalTests[i];
+                      return Card(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        child: ListTile(
+                          title: Text(test.title),
+                          subtitle: Text(
+                            '${test.questions.length} questions • ${test.timeMinutes} min',
+                          ),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.play_arrow),
+                            onPressed: () => _takeTest(test),
+                          ),
+                          onTap: () => _takeTest(test),
+                        ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),

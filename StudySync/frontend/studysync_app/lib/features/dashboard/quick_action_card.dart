@@ -1,6 +1,7 @@
-//quick_action_card.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../../core/constants/responsive.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../core/widgets/hover_card.dart';
 
@@ -24,13 +25,25 @@ class QuickActionCard extends StatelessWidget {
 
     return HoverCard(
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(20),
+          padding: Responsive.paddingAll(
+            context,
+            mobile: 14,
+            tablet: 18,
+            desktop: 20,
+          ),
           decoration: BoxDecoration(
-            color: colors.card, // ✅ FIXED
-            borderRadius: BorderRadius.circular(18),
+            gradient: LinearGradient(
+              colors: [
+                colors.card.withValues(alpha: 0.96),
+                iconColor.withValues(alpha: 0.06),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(22),
           ),
           child: Row(
             children: [
@@ -38,8 +51,13 @@ class QuickActionCard extends StatelessWidget {
                 height: 46,
                 width: 46,
                 decoration: BoxDecoration(
-                  color: iconColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(14),
+                  gradient: LinearGradient(
+                    colors: [
+                      iconColor.withValues(alpha: 0.24),
+                      iconColor.withValues(alpha: 0.08),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: Icon(icon, color: iconColor, size: 26),
               ),
@@ -49,11 +67,16 @@ class QuickActionCard extends StatelessWidget {
                   label,
                   style: TextStyle(
                     color: colors.textPrimary,
-                    fontSize: 16,
+                    fontSize: Responsive.bodyLarge(context),
                     fontWeight: FontWeight.w600,
                   ),
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
+              ),
+              Icon(
+                Icons.arrow_forward_rounded,
+                color: colors.textSecondary.withValues(alpha: 0.5),
               ),
             ],
           ),

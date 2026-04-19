@@ -26,7 +26,13 @@ class _NotesScreenState extends State<NotesScreen> {
   }
 
   Future<void> _loadFolders() async {
-    final data = await NotesRepository.getFolders();
+    final username = context.read<AuthController>().username;
+    if (username == null || username.isEmpty) {
+      setState(() => _folders = []);
+      return;
+    }
+    final data = await NotesRepository.getFolders(ownerUsername: username);
+    if (!mounted) return;
     setState(() => _folders = data);
   }
 
@@ -38,8 +44,10 @@ class _NotesScreenState extends State<NotesScreen> {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: colors.card,
-        title: Text('Create Folder',
-            style: TextStyle(color: colors.textPrimary)),
+        title: Text(
+          'Create Folder',
+          style: TextStyle(color: colors.textPrimary),
+        ),
         content: TextField(
           controller: controller,
           autofocus: true,
@@ -51,8 +59,7 @@ class _NotesScreenState extends State<NotesScreen> {
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () =>
-                Navigator.pop(context, controller.text.trim()),
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
             child: const Text('Create'),
           ),
         ],
@@ -60,11 +67,15 @@ class _NotesScreenState extends State<NotesScreen> {
     );
 
     if (name == null || name.isEmpty) return;
+    if (!mounted) return;
+    final username = context.read<AuthController>().username;
+    if (username == null || username.isEmpty) return;
 
     await NotesRepository.createFolder(
       NotesFolder(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         name: name,
+        ownerUsername: username,
         createdAt: DateTime.now(),
         files: [],
         notes: [],
@@ -97,7 +108,10 @@ class _NotesScreenState extends State<NotesScreen> {
     );
 
     if (confirm == true) {
-      await NotesRepository.deleteFolder(folder.id);
+      if (!mounted) return;
+      final username = context.read<AuthController>().username;
+      if (username == null || username.isEmpty) return;
+      await NotesRepository.deleteFolder(folder.id, username);
       _loadFolders();
     }
   }
@@ -105,26 +119,37 @@ class _NotesScreenState extends State<NotesScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.watch<ThemeController>().colors;
-    final isAdmin = context.watch<AuthController>().isAdmin;
 
     return AppBackground(
-      padding: Responsive.paddingAll(context, mobile: 12, tablet: 20, desktop: 32),
+      padding: Responsive.paddingAll(
+        context,
+        mobile: 12,
+        tablet: 20,
+        desktop: 32,
+      ),
       child: Column(
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Notes',
+              Expanded(
+                child: Text(
+                  'Notes',
                   style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: colors.textPrimary)),
-              if (isAdmin)
-                ElevatedButton.icon(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: colors.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Flexible(
+                child: ElevatedButton.icon(
                   onPressed: _createFolder,
                   icon: const Icon(Icons.create_new_folder),
                   label: const Text('New Folder'),
                 ),
+              ),
             ],
           ),
           const SizedBox(height: 24),
@@ -132,11 +157,12 @@ class _NotesScreenState extends State<NotesScreen> {
             child: GridView.builder(
               itemCount: _folders.length,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: Responsive.isMobile(context)
-                    ? 2
-                    : Responsive.isTablet(context)
-                        ? 3
-                        : 4,
+                crossAxisCount: Responsive.adaptiveColumns(
+                  context,
+                  minTileWidth: Responsive.isCompactWidth(context) ? 150 : 180,
+                  minColumns: 1,
+                  maxColumns: 4,
+                ),
                 crossAxisSpacing: Responsive.padding(context),
                 mainAxisSpacing: Responsive.padding(context),
                 childAspectRatio: Responsive.isMobile(context) ? 1.1 : 1.25,
@@ -148,8 +174,7 @@ class _NotesScreenState extends State<NotesScreen> {
                     await Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) =>
-                            FolderContentsScreen(folder: folder),
+                        builder: (_) => FolderContentsScreen(folder: folder),
                       ),
                     );
                     _loadFolders();
@@ -168,15 +193,17 @@ class _NotesScreenState extends State<NotesScreen> {
                             ),
                           ),
                         ),
-                        if (isAdmin)
-                          Positioned(
-                            top: 8,
-                            right: 8,
-                            child: IconButton(
-                              icon: const Icon(Icons.delete_outline, color: Colors.red),
-                              onPressed: () => _confirmDeleteFolder(folder),
+                        Positioned(
+                          top: 8,
+                          right: 8,
+                          child: IconButton(
+                            icon: const Icon(
+                              Icons.delete_outline,
+                              color: Colors.red,
                             ),
+                            onPressed: () => _confirmDeleteFolder(folder),
                           ),
+                        ),
                       ],
                     ),
                   ),

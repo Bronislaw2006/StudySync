@@ -9,6 +9,7 @@ import '../../core/widgets/app_background.dart';
 import 'dashboard_data_service.dart';
 import 'hero_card.dart';
 import 'main_sections.dart';
+import 'pomodoro_card.dart';
 import 'quick_action_card.dart';
 import 'stat_card.dart';
 import 'top_bar.dart';
@@ -16,10 +17,7 @@ import 'top_bar.dart';
 class DashboardScreen extends StatefulWidget {
   final void Function(MainSection) onQuickNavigate;
 
-  const DashboardScreen({
-    super.key,
-    required this.onQuickNavigate,
-  });
+  const DashboardScreen({super.key, required this.onQuickNavigate});
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -44,10 +42,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         return;
       }
       context.read<DashboardProvider>().loadData(
-            isLoggedIn: auth.isLoggedIn,
-            username: auth.username,
-            role: auth.role,
-          );
+        isLoggedIn: auth.isLoggedIn,
+        username: auth.username,
+        role: auth.role,
+      );
     });
   }
 
@@ -94,8 +92,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: Responsive.gridColumns(context),
-            childAspectRatio: 2.2,
+            crossAxisCount: Responsive.isCompactWidth(context) 
+                ? 1 
+                : Responsive.isMobile(context) ? 2 : Responsive.gridColumns(context),
+            mainAxisExtent: Responsive.isDesktop(context) 
+                ? 150 
+                : Responsive.isTablet(context) 
+                    ? 130 
+                    : 120,
             crossAxisSpacing: Responsive.padding(context),
             mainAxisSpacing: Responsive.padding(context),
           ),
@@ -107,12 +111,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildQuickActionsGrid(BuildContext context) {
+    final crossAxisCount = Responsive.isCompactWidth(context)
+        ? 1
+        : Responsive.isMobile(context)
+        ? 2
+        : 3;
+
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: Responsive.isMobile(context) ? 2 : 3,
-        childAspectRatio: 2.5,
+        crossAxisCount: crossAxisCount,
+        mainAxisExtent: Responsive.isDesktop(context) 
+            ? 100 
+            : Responsive.isTablet(context) 
+                ? 90 
+                : 86,
         crossAxisSpacing: Responsive.padding(context),
         mainAxisSpacing: Responsive.padding(context),
       ),
@@ -159,9 +173,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       builder: (context, provider, child) {
         final colors = context.watch<ThemeController>().colors;
         if (provider.loadingAnnouncements) {
-          return Center(
-            child: CircularProgressIndicator(color: colors.accent),
-          );
+          return Center(child: CircularProgressIndicator(color: colors.accent));
         }
 
         if (provider.announcements.isEmpty) {
@@ -206,7 +218,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const DashboardTopBar(),
-            SizedBox(height: Responsive.padding(context, mobile: 24, desktop: 30)),
+            SizedBox(
+              height: Responsive.padding(context, mobile: 24, desktop: 30),
+            ),
             Text(
               'Dashboard',
               style: TextStyle(
@@ -235,6 +249,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 mobile: 20,
                 tablet: 24,
                 desktop: 32,
+              ),
+            ),
+            const PomodoroCard(),
+            SizedBox(
+              height: Responsive.padding(
+                context,
+                mobile: 24,
+                tablet: 32,
+                desktop: 40,
               ),
             ),
             Text(

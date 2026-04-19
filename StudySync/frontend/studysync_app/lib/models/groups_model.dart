@@ -55,6 +55,7 @@ class GroupMaterial {
   final String name;
   final String path;
   final String type; // pdf | image
+  final String? bytesBase64;
   final DateTime createdAt;
 
   GroupMaterial({
@@ -62,6 +63,7 @@ class GroupMaterial {
     required this.name,
     required this.path,
     required this.type,
+    this.bytesBase64,
     required this.createdAt,
   });
 
@@ -70,6 +72,7 @@ class GroupMaterial {
         'name': name,
         'path': path,
         'type': type,
+        'bytesBase64': bytesBase64,
         'createdAt': createdAt.toIso8601String(),
       };
 
@@ -77,8 +80,9 @@ class GroupMaterial {
     return GroupMaterial(
       id: map['id'],
       name: map['name'],
-      path: map['path'],
+      path: map['path'] ?? '',
       type: map['type'],
+      bytesBase64: map['bytesBase64'] as String?,
       createdAt: DateTime.parse(map['createdAt']),
     );
   }

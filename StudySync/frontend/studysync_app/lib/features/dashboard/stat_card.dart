@@ -1,8 +1,8 @@
-//stat_card.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../core/theme/theme_controller.dart';
+
 import '../../core/constants/responsive.dart';
+import '../../core/theme/theme_controller.dart';
 import '../../core/widgets/hover_card.dart';
 
 class DashboardStatCard extends StatelessWidget {
@@ -23,12 +23,19 @@ class DashboardStatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.watch<ThemeController>().colors;
 
-  return HoverCard(
+    return HoverCard(
       child: Container(
         padding: Responsive.paddingAll(context),
         decoration: BoxDecoration(
-          color: colors.card, // ✅ FIXED
-          borderRadius: BorderRadius.circular(18),
+          gradient: LinearGradient(
+            colors: [
+              colors.card.withValues(alpha: 0.96),
+              colors.surface.withValues(alpha: 0.9),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(22),
         ),
         child: Row(
           children: [
@@ -36,8 +43,13 @@ class DashboardStatCard extends StatelessWidget {
               height: Responsive.getIconSize(context, base: 48),
               width: Responsive.getIconSize(context, base: 48),
               decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(14),
+                gradient: LinearGradient(
+                  colors: [
+                    iconColor.withValues(alpha: 0.24),
+                    iconColor.withValues(alpha: 0.08),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(16),
               ),
               child: Icon(
                 icon,
@@ -46,27 +58,37 @@ class DashboardStatCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 16),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  value,
-                  style: TextStyle(
-                    fontSize: Responsive.h2(context),
-                    fontWeight: FontWeight.bold,
-                    color: colors.textPrimary,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: Responsive.h2(context),
+                      fontWeight: FontWeight.bold,
+                      color: colors.textPrimary,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: colors.textSecondary,
-                    fontSize: Responsive.body(context),
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: colors.textSecondary,
+                      fontSize: Responsive.body(context),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
+            ),
+            Icon(
+              Icons.trending_up_rounded,
+              color: colors.textSecondary.withValues(alpha: 0.45),
             ),
           ],
         ),

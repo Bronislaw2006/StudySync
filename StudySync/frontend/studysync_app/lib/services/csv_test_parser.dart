@@ -92,4 +92,4 @@ class CsvTestParser {
     result.add(sb.toString());
     return result;
   }
-} 
+}

@@ -1,9 +1,6 @@
 // tests_repository.dart
 
 import 'dart:convert';
-import 'dart:io';
-
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
@@ -147,16 +144,4 @@ class TestsRepository {
     }
     return sb.toString();
   }
-
-  static Future<File?> saveCsvToFile(String csvContent, String filename) async {
-    try {
-      final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/$filename');
-      await file.writeAsString(csvContent);
-      return file;
-    } catch (_) {
-      return null;
-    }
-  }
 }
- 

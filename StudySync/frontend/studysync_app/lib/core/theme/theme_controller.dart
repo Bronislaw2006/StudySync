@@ -8,9 +8,9 @@ class ThemeController extends ChangeNotifier {
   static const _backgroundKey = 'app_background_style';
   static const _paletteKey = 'app_palette_style';
 
-  AppThemeType _currentTheme = AppThemeType.dark;
-  BackgroundStyle _backgroundStyle = BackgroundStyle.softGradient;
-  PaletteStyle _paletteStyle = PaletteStyle.studentEnergetic;
+  AppThemeType _currentTheme = AppThemeType.glass;
+  BackgroundStyle _backgroundStyle = BackgroundStyle.mesh;
+  PaletteStyle _paletteStyle = PaletteStyle.modernPurple;
   bool _initialized = false;
 
   bool get isInitialized => _initialized;
@@ -138,6 +138,20 @@ class ThemeController extends ChangeNotifier {
         return AppPalette.sunsetOrange;
       case PaletteStyle.forestGreen:
         return AppPalette.forestGreen;
+      case PaletteStyle.neonCyberpunk:
+        return AppPalette.neonCyberpunk;
+      case PaletteStyle.pastelDream:
+        return AppPalette.pastelDream;
+      case PaletteStyle.midnightGold:
+        return AppPalette.midnightGold;
+      case PaletteStyle.synthwave:
+        return AppPalette.synthwave;
+      case PaletteStyle.neonSunset:
+        return AppPalette.neonSunset;
+      case PaletteStyle.quantumBlue:
+        return AppPalette.quantumBlue;
+      case PaletteStyle.crimsonShadow:
+        return AppPalette.crimsonShadow;
     }
   }
 }

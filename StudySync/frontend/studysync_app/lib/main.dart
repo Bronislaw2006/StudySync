@@ -7,9 +7,14 @@ import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (error, stackTrace) {
+    debugPrint('Firebase initialization skipped: $error');
+    debugPrintStack(stackTrace: stackTrace);
+  }
   await DemoSeed.ensureSeeded();
   runApp(const StudySyncApp());
 }

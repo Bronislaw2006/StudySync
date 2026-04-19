@@ -29,6 +29,17 @@ class AuthController extends ChangeNotifier {
     final savedUsername = prefs.getString(_sessionUsernameKey);
     final savedRole = prefs.getString(_sessionRoleKey);
 
+    if (savedRole == UserRole.admin.name || savedUsername == 'admin') {
+      await prefs.remove(_sessionUsernameKey);
+      await prefs.remove(_sessionRoleKey);
+      _username = null;
+      _role = null;
+      _isLoggedIn = false;
+      _initialized = true;
+      notifyListeners();
+      return;
+    }
+
     _username = savedUsername;
     _role = savedRole == null
         ? null
@@ -43,15 +54,6 @@ class AuthController extends ChangeNotifier {
 
   Future<bool> login(String username, String password) async {
     final prefs = await SharedPreferences.getInstance();
-
-    if (username == adminUsername && password == adminPassword) {
-      _isLoggedIn = true;
-      _username = username;
-      _role = UserRole.admin;
-      await _persistSession();
-      notifyListeners();
-      return true;
-    }
 
     final savedPassword = prefs.getString('user_$username');
     final savedRole = prefs.getString('role_$username');
@@ -79,7 +81,7 @@ class AuthController extends ChangeNotifier {
   ) async {
     final prefs = await SharedPreferences.getInstance();
 
-    if (username == adminUsername || prefs.containsKey('user_$username')) {
+    if (prefs.containsKey('user_$username')) {
       return false;
     }
 
