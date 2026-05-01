@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:file_picker/file_picker.dart';
@@ -47,12 +46,16 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen>
   }
 
   Future<void> _reload() async {
-    final groups = await GroupsRepository.getGroups();
     try {
+      final groups = await GroupsRepository.getGroups();
       final updated = groups.firstWhere((g) => g.id == _group.id);
       if (mounted) setState(() => _group = updated);
     } catch (_) {
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not refresh group')),
+        );
+      }
     }
   }
 

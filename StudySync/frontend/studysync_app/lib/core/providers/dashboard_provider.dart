@@ -34,13 +34,29 @@ class DashboardProvider extends ChangeNotifier {
     _loadingStats = true;
     notifyListeners();
 
-    final results = await Future.wait([
-      GroupsRepository.getAnnouncementsForUser(username, role),
-      DashboardDataService.loadStats(username, role),
-    ]);
+    try {
+      final results = await Future.wait([
+        GroupsRepository.getAnnouncementsForUser(username, role),
+        DashboardDataService.loadStats(username, role),
+      ]);
 
-    _announcements = results[0] as List<GroupAnnouncementItem>;
-    _stats = results[1] as DashboardStats?;
+      _announcements = results[0] as List<GroupAnnouncementItem>;
+      _stats = results[1] as DashboardStats?;
+    } catch (_) {
+      _announcements = [];
+      _stats = DashboardStats(
+        notesCount: 0,
+        flashcardsCount: 0,
+        averageScore: 0,
+        totalGroups: 0,
+        totalMaterials: 0,
+        totalAnnouncements: 0,
+        totalTestsTaken: 0,
+        myGroups: 0,
+        myTestsTaken: 0,
+        myAverageScore: 0,
+      );
+    }
     _loadingAnnouncements = false;
     _loadingStats = false;
     notifyListeners();

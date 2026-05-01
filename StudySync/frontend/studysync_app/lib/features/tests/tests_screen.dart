@@ -38,12 +38,21 @@ class _TestsScreenState extends State<TestsScreen> {
       return;
     }
 
-    final tests = await TestsRepository.getPersonalTests(username);
-    if (mounted) {
-      setState(() {
-        _personalTests = tests;
-        _loading = false;
-      });
+    try {
+      final tests = await TestsRepository.getPersonalTests(username);
+      if (mounted) {
+        setState(() {
+          _personalTests = tests;
+          _loading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _loading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not load tests')),
+        );
+      }
     }
   }
 

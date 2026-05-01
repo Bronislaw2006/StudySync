@@ -4,6 +4,7 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/stored_test_model.dart';
@@ -16,6 +17,9 @@ class FirebaseService {
   static final FirebaseFirestore _db = FirebaseFirestore.instance;
   static final FirebaseAuth _auth = FirebaseAuth.instance;
   static const _uuid = Uuid();
+  static const _usersCollection = 'users';
+
+  static bool get isAvailable => Firebase.apps.isNotEmpty;
 
   // ============================================
   // AUTHENTICATION
@@ -58,31 +62,63 @@ class FirebaseService {
   // ============================================
 
   static Future<void> createUserProfile({
+    required String uid,
     required String email,
     required String username,
     required String role, // 'admin', 'teacher', 'student'
   }) async {
-    await _db.collection('users').doc(email).set({
+    await _db.collection(_usersCollection).doc(uid).set({
+      'uid': uid,
       'email': email,
       'username': username,
+      'usernameLower': username.toLowerCase(),
       'role': role,
       'createdAt': DateTime.now().toIso8601String(),
       'lastLogin': DateTime.now().toIso8601String(),
     });
   }
 
-  static Future<Map<String, dynamic>?> getUserProfile(String email) async {
-    final doc = await _db.collection('users').doc(email).get();
+  static Future<Map<String, dynamic>?> getUserProfile(String uid) async {
+    final doc = await _db.collection(_usersCollection).doc(uid).get();
     return doc.data();
   }
 
+  static Future<Map<String, dynamic>?> getUserProfileByUsername(
+    String username,
+  ) async {
+    final normalized = username.trim().toLowerCase();
+    if (normalized.isEmpty) {
+      return null;
+    }
+
+    final snapshot = await _db
+        .collection(_usersCollection)
+        .where('usernameLower', isEqualTo: normalized)
+        .limit(1)
+        .get();
+    if (snapshot.docs.isEmpty) {
+      return null;
+    }
+    return snapshot.docs.first.data();
+  }
+
+  static Future<bool> usernameExists(String username) async {
+    return (await getUserProfileByUsername(username)) != null;
+  }
+
+  static Future<void> touchUserLogin(String uid) async {
+    await _db.collection(_usersCollection).doc(uid).set({
+      'lastLogin': DateTime.now().toIso8601String(),
+    }, SetOptions(merge: true));
+  }
+
   static Future<List<Map<String, dynamic>>> getAllUsers() async {
-    final snapshot = await _db.collection('users').get();
+    final snapshot = await _db.collection(_usersCollection).get();
     return snapshot.docs.map((doc) => doc.data()).toList();
   }
 
-  static Future<void> updateUserRole(String email, String role) async {
-    await _db.collection('users').doc(email).update({'role': role});
+  static Future<void> updateUserRole(String uid, String role) async {
+    await _db.collection(_usersCollection).doc(uid).update({'role': role});
   }
 
   // ============================================
@@ -174,6 +210,13 @@ class FirebaseService {
         .where('username', isEqualTo: username)
         .orderBy('date', descending: true)
         .get();
+    return snapshot.docs
+        .map((doc) => TestResult.fromMap(doc.data()))
+        .toList();
+  }
+
+  static Future<List<TestResult>> getAllTestResults() async {
+    final snapshot = await _db.collection('test_results').get();
     return snapshot.docs
         .map((doc) => TestResult.fromMap(doc.data()))
         .toList();

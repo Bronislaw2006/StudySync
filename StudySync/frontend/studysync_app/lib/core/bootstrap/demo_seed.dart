@@ -6,13 +6,14 @@ import '../../models/stored_test_model.dart';
 import '../../models/test_question_model.dart';
 import '../../models/test_result_model.dart';
 import '../../services/flashcards_repository.dart';
+import '../../services/firebase_service.dart';
 import '../../services/groups_repository.dart';
 import '../../services/notes_repository.dart';
 import '../../services/tests_repository.dart';
 
 class DemoSeed {
   static Future<void> ensureSeeded() async {
-    if (!kDebugMode) {
+    if (!kDebugMode || FirebaseService.isAvailable) {
       return;
     }
 

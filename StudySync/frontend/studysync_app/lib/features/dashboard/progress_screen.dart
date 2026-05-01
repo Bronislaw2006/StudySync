@@ -32,20 +32,30 @@ class _ProgressScreenState extends State<ProgressScreen> {
   }
 
   Future<void> _load() async {
-    final results = await Future.wait([
-      TestsRepository.getHistory(),
-      GroupsRepository.getGroups(),
-    ]);
+    try {
+      final results = await Future.wait([
+        TestsRepository.getHistory(),
+        GroupsRepository.getGroups(),
+      ]);
 
-    if (!mounted) {
-      return;
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _results = results[0] as List<TestResult>;
+        _groups = results[1] as List<StudyGroup>;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _loading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not load analytics')),
+      );
     }
-
-    setState(() {
-      _results = results[0] as List<TestResult>;
-      _groups = results[1] as List<StudyGroup>;
-      _loading = false;
-    });
   }
 
   Future<void> _exportCsv(List<TestResult> results, String testTitle) async {
@@ -137,7 +147,23 @@ class _ProgressScreenState extends State<ProgressScreen> {
               const SizedBox(height: 16),
               _buildGroupResultsAndExport(colors, auth),
             ],
+            if (_results.isEmpty) _buildEmptyState(colors),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(AppThemeColors colors) {
+    return Card(
+      color: colors.card,
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Center(
+          child: Text(
+            'No test results yet.',
+            style: TextStyle(color: colors.textSecondary),
+          ),
         ),
       ),
     );

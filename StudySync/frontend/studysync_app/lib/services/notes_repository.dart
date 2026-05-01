@@ -111,8 +111,13 @@ class NotesRepository {
     final raw = prefs.getString(_key);
     if (raw == null) return [];
 
-    final decoded = json.decode(raw) as List;
-    var folders = decoded.map((e) => NotesFolder.fromMap(e)).toList();
+    late List<NotesFolder> folders;
+    try {
+      final decoded = json.decode(raw) as List;
+      folders = decoded.map((e) => NotesFolder.fromMap(e)).toList();
+    } catch (_) {
+      return [];
+    }
 
     if (ownerUsername == null || ownerUsername.isEmpty) {
       return folders;

@@ -4,6 +4,9 @@ import '../../services/flashcards_repository.dart';
 import '../../services/tests_repository.dart';
 import '../../services/groups_repository.dart';
 import '../../core/auth/auth_controller.dart';
+import '../../models/flashcard_model.dart';
+import '../../models/groups_model.dart';
+import '../../models/test_result_model.dart';
 
 class DashboardStats {
   final int notesCount;
@@ -36,8 +39,14 @@ class DashboardDataService {
     String? username,
     UserRole? role,
   ) async {
+    final loaded = await Future.wait<Object>([
+      NotesRepository.getFolders(ownerUsername: username),
+      FlashcardsRepository.getFlashcards(),
+      GroupsRepository.getGroups(),
+      TestsRepository.getHistory(),
+    ]);
     // 📁 NOTES (count files + text notes across all folders)
-    final folders = await NotesRepository.getFolders(ownerUsername: username);
+    final folders = loaded[0] as List<NotesFolder>;
 
     int notesCount = 0;
     for (final folder in folders) {
@@ -46,11 +55,10 @@ class DashboardDataService {
     }
 
     // 🃏 FLASHCARDS
-    final flashcards =
-        await FlashcardsRepository.getFlashcards();
+    final flashcards = loaded[1] as List<Flashcard>;
 
     // 👥 GROUPS, MATERIALS, ANNOUNCEMENTS
-    final groups = await GroupsRepository.getGroups();
+    final groups = loaded[2] as List<StudyGroup>;
     final totalGroups = groups.length;
     int totalMaterials = 0;
     int totalAnnouncements = 0;
@@ -61,7 +69,7 @@ class DashboardDataService {
     }
 
     // 🧪 TESTS
-    final history = await TestsRepository.getHistory();
+    final history = loaded[3] as List<TestResult>;
     double avgScore = 0;
     if (history.isNotEmpty) {
       final totalScore =

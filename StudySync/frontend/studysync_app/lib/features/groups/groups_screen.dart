@@ -27,14 +27,23 @@ class _GroupsScreenState extends State<GroupsScreen> {
   Future<void> _load() async {
     // It's good practice to ensure loading is true if refreshing
     if (!_loading && mounted) setState(() => _loading = true);
-    
-    final groups = await GroupsRepository.getGroups();
-    
-    if (mounted) {
-      setState(() {
-        _groups = groups;
-        _loading = false;
-      });
+
+    try {
+      final groups = await GroupsRepository.getGroups();
+
+      if (mounted) {
+        setState(() {
+          _groups = groups;
+          _loading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _loading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not load groups')),
+        );
+      }
     }
   }
 
@@ -70,10 +79,15 @@ class _GroupsScreenState extends State<GroupsScreen> {
     if (!mounted) return;
 
     final auth = context.read<AuthController>();
-    final ok = await GroupsRepository.joinGroupByCode(
-      code,
-      auth.username ?? '',
-    );
+    var ok = false;
+    try {
+      ok = await GroupsRepository.joinGroupByCode(
+        code,
+        auth.username ?? '',
+      );
+    } catch (_) {
+      ok = false;
+    }
 
     if (!mounted) return;
 
@@ -119,19 +133,27 @@ class _GroupsScreenState extends State<GroupsScreen> {
     if (name == null || name.isEmpty) return;
 
     final id = const Uuid().v4();
-    await GroupsRepository.createGroup(
-      StudyGroup(
-        id: id,
-        name: name,
-        teacherUsername: auth.username!,
-        studentUsernames: [],
-        posts: [],
-        tests: [],
-        materials: [],
-        createdAt: DateTime.now(),
-        joinCode: id.substring(0, 6).toUpperCase(),
-      ),
-    );
+    try {
+      await GroupsRepository.createGroup(
+        StudyGroup(
+          id: id,
+          name: name,
+          teacherUsername: auth.username!,
+          studentUsernames: [],
+          posts: [],
+          tests: [],
+          materials: [],
+          createdAt: DateTime.now(),
+          joinCode: id.substring(0, 6).toUpperCase(),
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not create group')),
+        );
+      }
+    }
 
     _load();
   }
