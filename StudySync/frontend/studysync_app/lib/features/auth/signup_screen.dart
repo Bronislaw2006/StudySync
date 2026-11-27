@@ -19,6 +19,14 @@ class _SignupScreenState extends State<SignupScreen> {
 
   String? _error;
 
+  @override
+  void dispose() {
+    _userCtrl.dispose();
+    _passCtrl.dispose();
+    _emailCtrl.dispose();
+    super.dispose();
+  }
+
   Future<void> _signup() async {
     final u = _userCtrl.text.trim();
     final p = _passCtrl.text.trim();
@@ -31,14 +39,13 @@ class _SignupScreenState extends State<SignupScreen> {
 
     final auth = context.read<AuthController>();
     final ok = await auth.signup(u, p, UserRole.student);  // Default student
+    if (!mounted) return;
     if (!ok) {
       setState(() => _error = 'Username taken');
       return;
     }
 
-    if (mounted) {
-      Navigator.pop(context);
-    }
+    Navigator.pop(context);
   }
 
   @override

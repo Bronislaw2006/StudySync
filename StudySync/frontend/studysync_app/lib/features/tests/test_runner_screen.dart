@@ -57,7 +57,8 @@ class _TestRunnerScreenState extends State<TestRunnerScreen> {
 
   void _startTimer() {
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (_timeLeft == 0) {
+      if (!mounted) return;
+      if (_timeLeft <= 0) {
         _finish();
       } else {
         setState(() => _timeLeft--);
@@ -85,10 +86,15 @@ class _TestRunnerScreenState extends State<TestRunnerScreen> {
       }
     }
 
-    setState(() {
+    if (mounted) {
+      setState(() {
+        _score = correct;
+        _testFinished = true;
+      });
+    } else {
       _score = correct;
       _testFinished = true;
-    });
+    }
 
     await TestsRepository.saveResult(
       TestResult(
@@ -100,7 +106,7 @@ class _TestRunnerScreenState extends State<TestRunnerScreen> {
         username: _username,
         testTitle: widget.test?.title ?? widget.testTitle ?? 'Test',
         testId: widget.test?.id,
-        timeTakenSeconds: _totalTime - _timeLeft,
+        timeTakenSeconds: (_totalTime - _timeLeft).clamp(0, _totalTime),
         timeLimitSeconds: _totalTime,
       ),
     );

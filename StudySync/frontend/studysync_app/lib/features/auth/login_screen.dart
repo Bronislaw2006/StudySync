@@ -18,8 +18,16 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passCtrl = TextEditingController();
 
   bool _signup = false;
+  bool _obscurePassword = true;
   String? _error;
   UserRole _selectedRole = UserRole.student;
+
+  @override
+  void dispose() {
+    _userCtrl.dispose();
+    _passCtrl.dispose();
+    super.dispose();
+  }
 
   Future<void> _submit() async {
     final auth = context.read<AuthController>();
@@ -33,6 +41,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (_signup) {
       final ok = await auth.signup(u, p, _selectedRole);
+      if (!mounted) return;
       if (!ok) {
         setState(() => _error = 'User already exists');
         return;
@@ -44,6 +53,7 @@ class _LoginScreenState extends State<LoginScreen> {
       });
     } else {
       final ok = await auth.login(u, p);
+      if (!mounted) return;
       if (!ok) {
         setState(() => _error = 'Invalid credentials');
       }
@@ -132,10 +142,21 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 12),
                           TextField(
                             controller: _passCtrl,
-                            obscureText: true,
-                            decoration: const InputDecoration(
+                            obscureText: _obscurePassword,
+                            onSubmitted: (_) => _submit(),
+                            decoration: InputDecoration(
                               labelText: 'Password',
-                              prefixIcon: Icon(Icons.lock_outline_rounded),
+                              prefixIcon: const Icon(Icons.lock_outline_rounded),
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                ),
+                                onPressed: () => setState(
+                                  () => _obscurePassword = !_obscurePassword,
+                                ),
+                              ),
                             ),
                           ),
                           if (_signup) ...[

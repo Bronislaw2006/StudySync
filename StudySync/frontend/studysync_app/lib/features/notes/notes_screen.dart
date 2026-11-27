@@ -65,6 +65,7 @@ class _NotesScreenState extends State<NotesScreen> {
         ],
       ),
     );
+    controller.dispose();
 
     if (name == null || name.isEmpty) return;
     if (!mounted) return;

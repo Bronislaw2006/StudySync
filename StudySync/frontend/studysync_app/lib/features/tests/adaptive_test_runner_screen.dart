@@ -42,6 +42,7 @@ class _AdaptiveTestRunnerScreenState extends State<AdaptiveTestRunnerScreen> {
   QuestionDifficulty _currentDifficulty = QuestionDifficulty.medium;
   bool? _lastCorrect;
   int _lastResponseSeconds = 0;
+  bool _isFinished = false;
 
   static const int _quickThreshold = 8;
 
@@ -53,7 +54,9 @@ class _AdaptiveTestRunnerScreenState extends State<AdaptiveTestRunnerScreen> {
     _partitionPools();
     _timeLeft = widget.test.timeMinutes * 60;
     _pickNextQuestion();
-    _startTimers();
+    if (_currentQuestion != null) {
+      _startTimers();
+    }
   }
 
   void _partitionPools() {
@@ -69,13 +72,6 @@ class _AdaptiveTestRunnerScreenState extends State<AdaptiveTestRunnerScreen> {
         .where((question) => question.difficulty == QuestionDifficulty.hard)
         .toList()
       ..shuffle();
-
-    if (_mediumPool.isEmpty && _easyPool.isNotEmpty) {
-      _mediumPool = List.from(_easyPool);
-    }
-    if (_mediumPool.isEmpty && _hardPool.isNotEmpty) {
-      _mediumPool = List.from(_hardPool);
-    }
   }
 
   TestQuestion? _popFromPool(QuestionDifficulty difficulty) {
@@ -106,14 +102,18 @@ class _AdaptiveTestRunnerScreenState extends State<AdaptiveTestRunnerScreen> {
         if (_currentDifficulty == QuestionDifficulty.hard ||
             _lastResponseSeconds > _quickThreshold) {
           question = _popFromPool(QuestionDifficulty.medium) ??
-              _popFromPool(QuestionDifficulty.easy);
+              _popFromPool(QuestionDifficulty.easy) ??
+              _popFromPool(QuestionDifficulty.hard);
         } else if (_lastResponseSeconds <= _quickThreshold &&
             _currentDifficulty != QuestionDifficulty.hard) {
           question = _popFromPool(QuestionDifficulty.hard) ??
-              _popFromPool(QuestionDifficulty.medium);
+              _popFromPool(QuestionDifficulty.medium) ??
+              _popFromPool(QuestionDifficulty.easy);
         } else {
           question = _popFromPool(_currentDifficulty) ??
-              _popFromPool(QuestionDifficulty.medium);
+              _popFromPool(QuestionDifficulty.medium) ??
+              _popFromPool(QuestionDifficulty.easy) ??
+              _popFromPool(QuestionDifficulty.hard);
         }
       } else {
         question = _popFromPool(QuestionDifficulty.easy) ??
@@ -131,6 +131,7 @@ class _AdaptiveTestRunnerScreenState extends State<AdaptiveTestRunnerScreen> {
 
   void _startTimers() {
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
       if (_timeLeft <= 0) {
         _finish();
         return;
@@ -141,11 +142,14 @@ class _AdaptiveTestRunnerScreenState extends State<AdaptiveTestRunnerScreen> {
       });
     });
     _perQuestionTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
       setState(() => _questionStartSeconds++);
     });
   }
 
   Future<void> _finish() async {
+    if (_isFinished) return;
+    _isFinished = true;
     _timer?.cancel();
     _perQuestionTimer?.cancel();
 
@@ -169,8 +173,9 @@ class _AdaptiveTestRunnerScreenState extends State<AdaptiveTestRunnerScreen> {
       return;
     }
 
+    final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
+    messenger.showSnackBar(
       SnackBar(
         content: Text('Test completed! Score: $_score/$_questionsAnswered'),
       ),

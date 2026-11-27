@@ -23,26 +23,49 @@ class _FlashcardEditorState extends State<FlashcardEditor> {
     _a = TextEditingController(text: widget.card?.answer ?? '');
   }
 
+  @override
+  void dispose() {
+    _q.dispose();
+    _a.dispose();
+    super.dispose();
+  }
+
   Future<void> _save() async {
+    final question = _q.text.trim();
+    final answer = _a.text.trim();
+    if (question.isEmpty || answer.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter both a question and an answer.'),
+        ),
+      );
+      return;
+    }
+
     final cards = await FlashcardsRepository.getFlashcards();
 
     if (widget.card == null) {
       cards.add(
         Flashcard(
           id: const Uuid().v4(),
-          question: _q.text,
-          answer: _a.text,
+          question: question,
+          answer: answer,
           createdAt: DateTime.now(),
         ),
       );
     } else {
       final i = cards.indexWhere((c) => c.id == widget.card!.id);
-      cards[i] = Flashcard(
+      final updated = Flashcard(
         id: widget.card!.id,
-        question: _q.text,
-        answer: _a.text,
+        question: question,
+        answer: answer,
         createdAt: widget.card!.createdAt,
       );
+      if (i >= 0) {
+        cards[i] = updated;
+      } else {
+        cards.add(updated);
+      }
     }
 
     await FlashcardsRepository.saveFlashcards(cards);

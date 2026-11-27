@@ -21,6 +21,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   Future<void> _load() async {
     final data = await NotificationsRepository.getAll();
+    if (!mounted) return;
     setState(() => _notifications = data);
   }
 

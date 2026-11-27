@@ -19,8 +19,8 @@ class _GroupsScreenState extends State<GroupsScreen> {
   bool _loading = true;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
+  void initState() {
+    super.initState();
     _load();
   }
 
@@ -74,6 +74,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
         ],
       ),
     );
+    controller.dispose();
 
     if (code == null || code.isEmpty) return;
     if (!mounted) return;
@@ -129,8 +130,12 @@ class _GroupsScreenState extends State<GroupsScreen> {
         ],
       ),
     );
+    controller.dispose();
 
-    if (name == null || name.isEmpty) return;
+    final teacherUsername = auth.username;
+    if (name == null || name.isEmpty || teacherUsername == null || teacherUsername.isEmpty) {
+      return;
+    }
 
     final id = const Uuid().v4();
     try {
@@ -138,7 +143,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
         StudyGroup(
           id: id,
           name: name,
-          teacherUsername: auth.username!,
+          teacherUsername: teacherUsername,
           studentUsernames: [],
           posts: [],
           tests: [],

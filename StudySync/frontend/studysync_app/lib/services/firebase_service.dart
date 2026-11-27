@@ -18,6 +18,7 @@ class FirebaseService {
   static final FirebaseAuth _auth = FirebaseAuth.instance;
   static const _uuid = Uuid();
   static const _usersCollection = 'users';
+  static const int defaultQueryLimit = 50;
 
   static bool get isAvailable => Firebase.apps.isNotEmpty;
 
@@ -113,7 +114,10 @@ class FirebaseService {
   }
 
   static Future<List<Map<String, dynamic>>> getAllUsers() async {
-    final snapshot = await _db.collection(_usersCollection).get();
+    final snapshot = await _db
+        .collection(_usersCollection)
+        .limit(defaultQueryLimit)
+        .get();
     return snapshot.docs.map((doc) => doc.data()).toList();
   }
 
@@ -143,7 +147,10 @@ class FirebaseService {
   }
 
   static Future<List<StoredTest>> getAllTests() async {
-    final snapshot = await _db.collection('tests').get();
+    final snapshot = await _db
+        .collection('tests')
+        .limit(defaultQueryLimit)
+        .get();
     return snapshot.docs
         .map((doc) => StoredTest.fromMap(doc.data()))
         .toList();
@@ -152,6 +159,7 @@ class FirebaseService {
   static Future<List<StoredTest>> getPersonalTests(String username) async {
     final snapshot = await _db.collection('tests')
         .where('creatorUsername', isEqualTo: username)
+        .limit(defaultQueryLimit)
         .get();
     return snapshot.docs
         .map((doc) => StoredTest.fromMap(doc.data()))
@@ -161,6 +169,7 @@ class FirebaseService {
   static Future<List<StoredTest>> getGroupTests(String groupId) async {
     final snapshot = await _db.collection('tests')
         .where('groupId', isEqualTo: groupId)
+        .limit(defaultQueryLimit)
         .get();
     return snapshot.docs
         .map((doc) => StoredTest.fromMap(doc.data()))
@@ -209,6 +218,7 @@ class FirebaseService {
     final snapshot = await _db.collection('test_results')
         .where('username', isEqualTo: username)
         .orderBy('date', descending: true)
+        .limit(defaultQueryLimit)
         .get();
     return snapshot.docs
         .map((doc) => TestResult.fromMap(doc.data()))
@@ -216,7 +226,10 @@ class FirebaseService {
   }
 
   static Future<List<TestResult>> getAllTestResults() async {
-    final snapshot = await _db.collection('test_results').get();
+    final snapshot = await _db
+        .collection('test_results')
+        .limit(defaultQueryLimit)
+        .get();
     return snapshot.docs
         .map((doc) => TestResult.fromMap(doc.data()))
         .toList();
@@ -226,6 +239,7 @@ class FirebaseService {
     final snapshot = await _db.collection('test_results')
         .where('testId', isEqualTo: testId)
         .orderBy('date', descending: true)
+        .limit(defaultQueryLimit)
         .get();
     return snapshot.docs
         .map((doc) => TestResult.fromMap(doc.data()))
@@ -236,6 +250,7 @@ class FirebaseService {
     final snapshot = await _db.collection('test_results')
         .where('groupId', isEqualTo: groupId)
         .orderBy('date', descending: true)
+        .limit(defaultQueryLimit)
         .get();
     return snapshot.docs
         .map((doc) => TestResult.fromMap(doc.data()))
@@ -258,7 +273,10 @@ class FirebaseService {
   }
 
   static Future<List<Flashcard>> getAllFlashcards() async {
-    final snapshot = await _db.collection('flashcards').get();
+    final snapshot = await _db
+        .collection('flashcards')
+        .limit(defaultQueryLimit)
+        .get();
     return snapshot.docs
         .map((doc) => Flashcard.fromMap(doc.data()))
         .toList();
@@ -296,7 +314,10 @@ class FirebaseService {
   }
 
   static Future<List<Note>> getAllNotes() async {
-    final snapshot = await _db.collection('notes').get();
+    final snapshot = await _db
+        .collection('notes')
+        .limit(defaultQueryLimit)
+        .get();
     return snapshot.docs
         .map((doc) => Note.fromMap(doc.data()))
         .toList();
@@ -339,7 +360,10 @@ class FirebaseService {
   }
 
   static Future<List<StudyGroup>> getAllGroups() async {
-    final snapshot = await _db.collection('groups').get();
+    final snapshot = await _db
+        .collection('groups')
+        .limit(defaultQueryLimit)
+        .get();
     return snapshot.docs
         .map((doc) => StudyGroup.fromMap(doc.data()))
         .toList();
@@ -394,7 +418,10 @@ class FirebaseService {
   static Future<Map<String, dynamic>> getSystemStats() async {
     final users = await getAllUsers();
     final tests = await getAllTests();
-    final resultsSnapshot = await _db.collection('test_results').get();
+    final resultsSnapshot = await _db
+        .collection('test_results')
+        .limit(defaultQueryLimit)
+        .get();
     final results = resultsSnapshot.docs.map((doc) => TestResult.fromMap(doc.data())).toList();
     final groups = await getAllGroups();
     final flashcards = await getAllFlashcards();
